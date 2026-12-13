@@ -1,11 +1,11 @@
 /**
- * PauseScene — a static overlay. It stops the level and the HUD.
+ * PauseScene — a static overlay. It stops the level and the UI.
  * Owns: resume, reset, and returning to the title screen while paused.
  * It does not step the simulation, so nothing moves while paused.
  */
 
 import Phaser from 'phaser';
-import { HUD } from '../art/palette';
+import { UI } from '../art/palette';
 import { heading, label, panel } from '../art/ui';
 import { roomAt } from '../core/world';
 import { writeSave } from '../systems/saveStore';
@@ -23,19 +23,19 @@ export class PauseScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.add.rectangle(0, 0, 1280, 720, 0x03040a, 0.78).setOrigin(0, 0).setDepth(0);
+    this.add.rectangle(0, 0, 1280, 720, 0x2a1a10, 0.45).setOrigin(0, 0).setDepth(0);
     const g = this.add.graphics().setDepth(1);
     panel(g, 440, 226, 400, 268);
-    g.lineStyle(1, HUD.accent, 0.22);
+    g.lineStyle(1, UI.heading, 0.22);
     g.lineBetween(464, 292, 816, 292);
     g.lineBetween(464, 452, 816, 452);
 
-    heading(this, 640, 250, 'paused', { size: 13, color: HUD.accent, spacing: 12 })
+    heading(this, 640, 250, 'paused', { size: 13, color: UI.heading, spacing: 12 })
       .setOrigin(0.5, 0)
       .setDepth(2);
     label(this, 640, 306, 'DEEP SPACE · HOLOGRAM PUZZLE STORY', {
       size: 11,
-      color: HUD.faint,
+      color: UI.inkSoft,
       spacing: 4,
     })
       .setOrigin(0.5, 0)
@@ -43,13 +43,13 @@ export class PauseScene extends Phaser.Scene {
 
     KEYS.forEach(([key, action], index) => {
       const y = 332 + index * 34;
-      label(this, 480, y, key, { size: 14, color: HUD.mint, spacing: 4 }).setDepth(2);
-      label(this, 560, y, action, { size: 14, color: HUD.ink, spacing: 2 }).setDepth(2);
+      label(this, 480, y, key, { size: 15, color: UI.mintDeep, spacing: 4 }).setDepth(2);
+      label(this, 560, y, action, { size: 14, color: UI.ink, spacing: 2 }).setDepth(2);
     });
 
     label(this, 640, 464, 'progress is saved when you enter a room', {
       size: 11,
-      color: HUD.faint,
+      color: UI.inkSoft,
       spacing: 2,
     })
       .setOrigin(0.5, 0)

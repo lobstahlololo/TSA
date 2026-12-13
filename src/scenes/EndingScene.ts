@@ -6,12 +6,12 @@
  * The text is data. Discovery changes it: clues add lines, so the ending a
  * player reads is the one their run earned.
  *
- * Look: the same space as the title screen, so the story closes where it opened.
+ * Look: a sunset sky behind a paper card, so the story closes on a warm picture.
  */
 
 import Phaser from 'phaser';
-import { HUD, SPACE } from '../art/palette';
-import { FONT, heading, label, panel, planetArc, starfield } from '../art/ui';
+import { UI } from '../art/palette';
+import { FONT, heading, label, panel } from '../art/ui';
 import { createProfile } from '../core/profile';
 import { endingText } from '../data/story';
 import { clearSave } from '../systems/saveStore';
@@ -35,20 +35,32 @@ export class EndingScene extends Phaser.Scene {
     const ending = endingText(profile, id);
     const trueEnding = id === 'preserve';
 
+    // A sunset sky, so the story closes on a warm picture.
     const g = this.add.graphics().setDepth(0);
-    g.fillStyle(SPACE.voidDeep, 1);
-    g.fillRect(0, 0, 1280, 720);
-    starfield(g, 1280, 720, 120, 41);
-    planetArc(g, trueEnding ? 640 : 980, trueEnding ? 1030 : 1120, 620, 720, 4);
+    const sky = trueEnding ? [0x4c6fa8, 0x7f7fb5, 0xd79b8a, 0xffc08a] : [0x39405e, 0x6b5570, 0xb8766c, 0xe0a06f];
+    sky.forEach((color, i) => {
+      g.fillStyle(color, 1);
+      g.fillRect(0, 180 * i, 1280, 181);
+    });
+    g.fillStyle(0xfff0c0, 0.35);
+    g.fillCircle(trueEnding ? 640 : 980, 470, 120);
+    g.fillStyle(0xffd98a, 1);
+    g.fillCircle(trueEnding ? 640 : 980, 470, 78);
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle(i % 2 === 0 ? 0x2f5a4a : 0x24483b, 1);
+      g.fillCircle(100 + i * 250, 640, 180);
+    }
+    g.fillStyle(0x1e3b31, 1);
+    g.fillRect(0, 700, 1280, 20);
 
-    panel(this.add.graphics().setDepth(1), 140, 84, 1000, 552, { fillAlpha: 0.9 });
+    panel(this.add.graphics().setDepth(1), 140, 84, 1000, 552, { fillAlpha: 1 });
 
-    heading(this, 640, 118, ending.kicker, { size: 12, color: HUD.faint, spacing: 6 })
+    heading(this, 640, 118, ending.kicker, { size: 12, color: UI.heading, spacing: 6 })
       .setOrigin(0.5, 0)
       .setDepth(2);
     label(this, 640, 146, ending.title.toUpperCase(), {
       size: 40,
-      color: trueEnding ? HUD.mint : HUD.warn,
+      color: trueEnding ? UI.mintDeep : UI.coral,
       spacing: 10,
       align: 'center',
     })
@@ -56,14 +68,14 @@ export class EndingScene extends Phaser.Scene {
       .setDepth(2);
 
     const rule = this.add.graphics().setDepth(2);
-    rule.fillStyle(trueEnding ? HUD.mint : HUD.warn, 0.6);
-    rule.fillRect(240, 232, 800, 1);
+    rule.fillStyle(trueEnding ? UI.mint : UI.sunny, 0.8);
+    rule.fillRoundedRect(240, 232, 800, 4, 2);
 
     this.add
       .text(220, 268, ending.lines.join('\n\n'), {
         fontFamily: FONT,
         fontSize: '16px',
-        color: '#dfe6f7',
+        color: '#4a3520',
         wordWrap: { width: 840 },
         lineSpacing: 8,
         letterSpacing: 1,
@@ -71,12 +83,12 @@ export class EndingScene extends Phaser.Scene {
       .setDepth(2);
 
     const footer = this.add.graphics().setDepth(2);
-    footer.lineStyle(1, HUD.accent, 0.2);
+    footer.lineStyle(1, UI.heading, 0.2);
     footer.lineBetween(200, 592, 1080, 592);
 
     label(this, 640, 596, 'R  begin again        ESC  title screen', {
       size: 12,
-      color: HUD.dim,
+      color: UI.inkSoft,
       spacing: 3,
       align: 'center',
     })

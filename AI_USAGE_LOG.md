@@ -385,3 +385,108 @@ re-laid out.
 sprite reads at this size._
 
 **Kept:** _pending._
+
+### 2026-12-13 — Buffy (Freebuff) — Session 11: the tile map
+
+**Asked:** "make the map classic pokemon vibe, make the aesthetics good idc how you make it."
+
+**Produced (source):**
+- `src/art/tiles.ts` — new. A 40 x 40 tile map: three themes (meadow, town, deck),
+  grass with tufts and flowers, a dirt road level with the doors, hedges and steel
+  walls, trees, bushes, tall grass, rocks, street lamps, crates, fences, signboards,
+  and the prop sprites for doors, plates, machines and the exit.
+- `src/scenes/LevelScene.ts` — the map is built once per level by `createMap`; the
+  per-frame layer now draws only props and people.
+- `src/data/levels/common.ts` — signs moved down to y 132, so the HUD panel in the
+  top-left corner no longer covers the board.
+- `src/scenes/UIScene.ts` — small labels got dark chips; the control strip does too.
+- `ART_DIRECTION.md` §2 and §8.1 — tile size, the three zone grounds, and the
+  baking rule.
+
+**Design decisions, made on purpose:**
+1. **40 px tiles.** The level files already use 40 px walls and 40 px doors, so the
+   grid lines up with the rules and no art has to fake geometry.
+2. **Bake the ground.** The first version drew the map live and the page stopped
+   loading: a few thousand shapes rebuilt every frame is not free. Each room is now
+   rendered into a texture once and drawn as an image.
+3. **One base colour per ground.** The first pass swapped two tile colours and the
+   grass read as a chessboard. Soft patches and hashed tufts replaced it.
+4. **Props stay inside the rules.** Doors, plates, consoles and the exit are drawn in
+   the rect the level file already uses, so nothing about the puzzle moved.
+
+**Bugs the AI wrote and then had to fix:**
+1. **Navigation timeout.** `?play=1` never finished loading. The map was one live
+   Graphics of several thousand shapes; it is baked now. The screenshot scripts also
+   stopped waiting for network idle, because the dev server keeps a socket open.
+2. **Trees without trunks.** The canopy covered the trunk and the outline circle made
+   a green donut. The trunk is drawn first and the canopy got leaf bumps.
+3. **Sign under the HUD.** The first board sat under the recorder panel. Signs moved
+   down 44 px, and the panel labels got dark chips so they read on bright grass.
+4. **Two colour literals were wrong.** `0x2a3burn` broke the type check, and an unused
+   import stayed behind after the prop rewrite.
+
+**Verification actually run:** `tsc --noEmit` clean; 110 unit tests pass; `npm run build`
+passes at 1,569 kB / 371 kB gzip; `qa-playthrough`, `qa-levels`, `qa-rpg`, `qa-story`,
+`qa-save` and `qa-styleframes` all pass with no page or console errors. Screenshots
+viewed: `qa/map-1.png`, `qa/map-2.png`, `qa/map-3.png`, `qa/map-door.png`.
+
+**Not done, stated plainly:** no human playtest, and no walking test of the whole map.
+The town keeps its grass ground; houses would need walls in the level file, so the
+town reads by lamps, crates and fences only. The deck's ground is a flat steel plate.
+
+**Human review:** _pending — team to walk one room and judge the tile scale against the
+astronaut sprite._
+
+**Kept:** _pending._
+
+### 2026-12-13 — Buffy (Freebuff) — Session 12: the friendly interface
+
+**Asked:** "make the UI overall like something a kid would play also."
+
+**Produced (source):**
+- `src/art/ui.ts` — rewritten. `panel()` is now a paper card (rounded, 4 px brown
+  edge, bright inner line, soft shadow), `brightBar()` a sunny button, and `pill()`
+  a rounded progress bar. New `cloud()` for the sky.
+- `src/art/palette.ts` — new `UI` set: paper, edge, ink, heading, sky, sunny, coral,
+  mint, lilac, grass, danger, shadow.
+- `src/scenes/TitleScene.ts` — a bright morning sky, sun, clouds, hills and trees
+  instead of the night space scene, and fat white letters with a brown outline.
+- `src/scenes/UIScene.ts` — three paper cards and pill bars.
+- `src/scenes/DialogueScene.ts`, `PauseScene.ts`, `CharacterScene.ts`,
+  `EndingScene.ts` — paper cards, warm ink, and a sunset behind the ending.
+- `ART_DIRECTION.md` §4.6, §9 — the new interface values and rules.
+
+**Design decisions, made on purpose:**
+1. **One card, one button.** A single rounded card shape and a single bright pressable
+   bar carry every screen, so the game reads as one toy, not a set of tools.
+2. **Warm ink on paper.** Dark sci-fi panels with cyan hairlines were the opposite of
+   friendly; brown ink on cream is easy to read and easy on the eye.
+3. **The title is a picture.** Sky, sun, clouds, hills and trees tell a child what kind
+   of game this is before they read a word.
+4. **Pills for progress.** A rounded track with a rounded fill shows progress faster
+   than a thin line.
+
+**Bugs the AI wrote and then had to fix:**
+1. **Unused imports and a missing colour key.** `SPACE`, `planetArc` and `starfield`
+   were left behind, and `UI.warn` did not exist; the type check caught the first, and
+   the ending screen caught the second.
+2. **Controls card too short.** The fourth row of hints hung off the card's bottom edge;
+   the card grew and the rows got more space.
+3. **The sun sat on the corner label.** It moved down and right, clear of the text.
+4. **Dialogue options were unreadable.** Pale blue text stayed from the dark theme; it
+   is now brown ink.
+
+**Verification actually run:** `tsc --noEmit` clean; 110 unit tests pass; `npm run build`
+passes at 1,569 kB / 371 kB gzip; `qa-playthrough`, `qa-levels`, `qa-rpg`, `qa-story`,
+`qa-save` and `qa-styleframes` all pass with no page or console errors. Screenshots
+viewed: `qa/ui-title.png`, `qa/ui-hud.png`, `qa/ui-dialogue.png`, `qa/ui-sheet.png`,
+`qa/ui-pause.png`, `qa/ui-ending.png`.
+
+**Not done, stated plainly:** no human playtest, and no child has seen it. The style
+frames page still shows the earlier night look. The dialogue card is tall and mostly
+empty with a short conversation.
+
+**Human review:** _pending — team to sit a young player in front of the title screen and
+see if they press the right button without help._
+
+**Kept:** _pending._

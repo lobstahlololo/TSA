@@ -9,7 +9,7 @@
  */
 
 import Phaser from 'phaser';
-import { HUD } from '../art/palette';
+import { UI } from '../art/palette';
 import { FONT, heading, label, panel } from '../art/ui';
 import {
   ATTRIBUTES,
@@ -43,21 +43,21 @@ export class CharacterScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.add.rectangle(0, 0, 1280, 720, 0x03040a, 0.9).setOrigin(0, 0).setDepth(0);
+    this.add.rectangle(0, 0, 1280, 720, 0x2a1a10, 0.5).setOrigin(0, 0).setDepth(0);
     // A solid sheet, so no level text shows through the numbers.
     panel(this.add.graphics().setDepth(1), 96, 24, 1088, 672, { fillAlpha: 0.98 });
     this.staticGfx = this.add.graphics().setDepth(1);
 
-    heading(this, 120, 48, 'character sheet', { size: 12, color: HUD.accent, spacing: 8 }).setDepth(2);
+    heading(this, 120, 48, 'character sheet', { size: 12, color: UI.heading, spacing: 8 }).setDepth(2);
     this.headerText = this.add
-      .text(120, 68, '', { fontFamily: FONT, fontSize: '22px', color: '#eef1ff', letterSpacing: 4 })
+      .text(120, 68, '', { fontFamily: FONT, fontSize: '22px', color: '#3f2a16', letterSpacing: 4 })
       .setDepth(2);
     this.creditText = this.add
-      .text(1160, 60, '', { fontFamily: FONT, fontSize: '15px', color: '#ffd166', letterSpacing: 2 })
+      .text(1160, 60, '', { fontFamily: FONT, fontSize: '15px', color: '#c78212', letterSpacing: 2 })
       .setOrigin(1, 0)
       .setDepth(2);
     this.pointText = this.add
-      .text(120, 100, '', { fontFamily: FONT, fontSize: '13px', color: '#8ff2c8', letterSpacing: 1 })
+      .text(120, 100, '', { fontFamily: FONT, fontSize: '13px', color: '#2f9e63', letterSpacing: 1 })
       .setDepth(2);
 
     for (let i = 0; i < ATTRIBUTES.length; i++) {
@@ -66,7 +66,7 @@ export class CharacterScene extends Phaser.Scene {
           .text(144, 178 + i * 104, '', {
             fontFamily: FONT,
             fontSize: '13px',
-            color: '#b6c2dd',
+            color: '#5a4227',
             lineSpacing: 6,
             letterSpacing: 1,
           })
@@ -78,7 +78,7 @@ export class CharacterScene extends Phaser.Scene {
       .text(120, 500, '', {
         fontFamily: FONT,
         fontSize: '12px',
-        color: '#b6c2dd',
+        color: '#5a4227',
         lineSpacing: 6,
         wordWrap: { width: 520 },
         letterSpacing: 1,
@@ -88,7 +88,7 @@ export class CharacterScene extends Phaser.Scene {
       .text(120, 552, '', {
         fontFamily: FONT,
         fontSize: '12px',
-        color: '#8f9bc0',
+        color: '#7a5a3c',
         lineSpacing: 6,
         wordWrap: { width: 540 },
         letterSpacing: 1,
@@ -100,20 +100,20 @@ export class CharacterScene extends Phaser.Scene {
       .text(700, 500, '', {
         fontFamily: FONT,
         fontSize: '12px',
-        color: '#b6c2dd',
+        color: '#5a4227',
         lineSpacing: 6,
         wordWrap: { width: 460 },
         letterSpacing: 1,
       })
       .setDepth(2);
     this.statusText = this.add
-      .text(640, 682, '', { fontFamily: FONT, fontSize: '12px', color: '#8ff2c8', letterSpacing: 2 })
+      .text(640, 682, '', { fontFamily: FONT, fontSize: '12px', color: '#2f9e63', letterSpacing: 2 })
       .setOrigin(0.5, 0)
       .setDepth(2);
 
     label(this, 120, 660, '1 / 2 / 3  RAISE AN ATTRIBUTE     C OR ESC  CLOSE', {
       size: 11,
-      color: HUD.faint,
+      color: UI.inkSoft,
       spacing: 3,
     }).setDepth(2);
 
@@ -138,7 +138,7 @@ export class CharacterScene extends Phaser.Scene {
     const check = canUpgrade(profile, key);
     if (!check.ok) {
       this.statusText.setText(`${ATTRIBUTE_INFO[key].name}: ${check.reason}`);
-      this.statusText.setColor('#ff9aa4');
+      this.statusText.setColor('#d6493a');
       return;
     }
     if (!upgrade(profile, key)) return;
@@ -146,7 +146,7 @@ export class CharacterScene extends Phaser.Scene {
     this.statusText.setText(
       `${ATTRIBUTE_INFO[key].name} ${rank} — ${ATTRIBUTE_INFO[key].ranks[rank - 1]}`,
     );
-    this.statusText.setColor('#8ff2c8');
+    this.statusText.setColor('#2f9e63');
     this.render();
   }
 
@@ -166,21 +166,21 @@ export class CharacterScene extends Phaser.Scene {
         ? `You have ${points} attribute point${points === 1 ? '' : 's'} to spend.`
         : 'No attribute points yet. Solve puzzles and finish quests.',
     );
-    this.pointText.setColor(points > 0 ? '#8ff2c8' : '#5b6688');
+    this.pointText.setColor(points > 0 ? '#2f9e63' : '#8a6a4a');
 
     const g = this.staticGfx;
     g.clear();
-    g.lineStyle(1, HUD.accent, 0.2);
+    g.lineStyle(1, UI.heading, 0.2);
     g.lineBetween(120, 124, 1160, 124);
 
     // Experience bar: a square track, one bright fill.
     const from = LEVEL_XP[level - 1] ?? 0;
     const to = next ?? from + 1;
     const ratio = next === null ? 1 : Math.max(0, Math.min(1, (profile.xp - from) / (to - from)));
-    g.fillStyle(0x111a2c, 1);
-    g.fillRect(120, 132, 1040, 6);
-    g.fillStyle(HUD.accent, 1);
-    g.fillRect(120, 132, Math.max(1040 * ratio, 3), 6);
+    g.fillStyle(UI.track, 1);
+    g.fillRoundedRect(120, 132, 1040, 10, 5);
+    g.fillStyle(UI.mint, 1);
+    g.fillRoundedRect(120, 132, Math.max(1040 * ratio, 10), 10, 5);
 
     ATTRIBUTES.forEach((key, index) => {
       const info = ATTRIBUTE_INFO[key];
@@ -189,10 +189,11 @@ export class CharacterScene extends Phaser.Scene {
       panel(g, 120, y, 1040, 92, { fillAlpha: 0.6, ticks: false });
 
       for (let i = 0; i < MAX_RANK; i++) {
-        g.fillStyle(i < rank ? HUD.accent : 0x1a2740, 1);
-        g.fillRect(980 + i * 40, y + 22, 30, 8);
+        g.fillStyle(i < rank ? UI.heading : 0xe3d3b4, 1);
+        g.fillRoundedRect(980 + i * 40, y + 22, 30, 10, 5);
+        g.lineStyle(2, UI.edge, 0.5);
       }
-      g.lineStyle(1, HUD.accent, 0.35);
+      g.lineStyle(1, UI.heading, 0.35);
       g.strokeRect(980.5, y + 22.5, 30, 8);
 
       const line = this.rowTexts[index];
@@ -206,7 +207,7 @@ export class CharacterScene extends Phaser.Scene {
       );
     });
 
-    g.lineStyle(1, HUD.accent, 0.2);
+    g.lineStyle(1, UI.heading, 0.2);
     g.lineBetween(120, 480, 1160, 480);
 
     const tools = profile.tools.length > 0 ? profile.tools.join(', ') : 'none';

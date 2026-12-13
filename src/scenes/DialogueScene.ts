@@ -8,7 +8,7 @@
  */
 
 import Phaser from 'phaser';
-import { HUD } from '../art/palette';
+import { UI } from '../art/palette';
 import { FONT, panel } from '../art/ui';
 import { ATTRIBUTE_INFO } from '../core/profile';
 import { session } from '../systems/session';
@@ -25,21 +25,21 @@ export class DialogueScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.add.rectangle(0, 0, 1280, 720, 0x03040a, 0.6).setOrigin(0, 0).setDepth(0);
+    this.add.rectangle(0, 0, 1280, 720, 0x2a1a10, 0.35).setOrigin(0, 0).setDepth(0);
 
     const g = this.add.graphics().setDepth(1);
     panel(g, 140, 322, 1000, 356, { fillAlpha: 0.97 });
-    g.lineStyle(1, HUD.accent, 0.22);
+    g.lineStyle(1, UI.heading, 0.22);
     g.lineBetween(160, 402, 1120, 402);
     // A tick beside the speaker's name: the panel's only ornament.
-    g.fillStyle(HUD.accent, 0.9);
+    g.fillStyle(UI.heading, 0.9);
     g.fillRect(148, 346, 3, 18);
 
     this.nameText = this.add
       .text(164, 344, '', {
         fontFamily: FONT,
         fontSize: '19px',
-        color: '#eef1ff',
+        color: '#3f2a16',
         letterSpacing: 4,
       })
       .setDepth(2);
@@ -47,7 +47,7 @@ export class DialogueScene extends Phaser.Scene {
       .text(1116, 350, '', {
         fontFamily: FONT,
         fontSize: '11px',
-        color: '#5b6688',
+        color: '#8a6a4a',
         letterSpacing: 4,
       })
       .setOrigin(1, 0)
@@ -57,7 +57,7 @@ export class DialogueScene extends Phaser.Scene {
       .text(164, 420, '', {
         fontFamily: FONT,
         fontSize: '15px',
-        color: '#dfe6f7',
+        color: '#4a3520',
         wordWrap: { width: 940 },
         lineSpacing: 8,
         letterSpacing: 1,
@@ -70,7 +70,7 @@ export class DialogueScene extends Phaser.Scene {
           .text(164, 502 + i * 21, '', {
             fontFamily: FONT,
             fontSize: '14px',
-            color: '#8f9bc0',
+            color: '#7a5a3c',
             letterSpacing: 1,
           })
           .setDepth(2),
@@ -81,7 +81,7 @@ export class DialogueScene extends Phaser.Scene {
       .text(1116, 652, '1–8 choose    ESC leave', {
         fontFamily: FONT,
         fontSize: '10px',
-        color: '#3f4a66',
+        color: '#9a7a58',
         letterSpacing: 3,
       })
       .setOrigin(1, 0)
@@ -121,10 +121,10 @@ export class DialogueScene extends Phaser.Scene {
       if (!line) return;
       if (option.locked) {
         line.setText(`${index + 1}  ${option.label}  —  ${option.reason ?? 'locked'}`);
-        line.setColor('#4d5875');
+        line.setColor('#9a7a58');
       } else {
         line.setText(`${index + 1}  ${option.label}`);
-        line.setColor('#c3cee6');
+        line.setColor('#3f2a16');
       }
       line.setVisible(true);
     });

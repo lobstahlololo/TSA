@@ -116,7 +116,33 @@ export const HOLOGRAM: Palette = {
   glitch: 0xcff7ff,
 };
 
-/** Interface. Flat ink, thin lines, no cards, no rounded corners. */
+/**
+ * Interface. Warm paper cards, a thick brown edge, and candy colours.
+ * Chosen to read on a bright map and to feel friendly to a young player.
+ */
+export const UI: Palette = {
+  paper: 0xfdf6e3,
+  paperAlt: 0xfffdf5,
+  paperLight: 0xffffff,
+  track: 0xe3d3b4,
+  edge: 0x6b4423,
+  edgeSoft: 0xa97a4e,
+  ink: 0x3f2a16,
+  inkSoft: 0x6f5236,
+  heading: 0xb4552a,
+  sky: 0x6fc9f0,
+  skyDeep: 0x3f9fd6,
+  sunny: 0xffcc4d,
+  coral: 0xff8a7a,
+  mint: 0x7fe0a8,
+  mintDeep: 0x2f9e63,
+  lilac: 0xb9a6ff,
+  grass: 0x6cc25a,
+  danger: 0xe8543f,
+  shadow: 0x2a1a10,
+};
+
+/** Older dark interface values. Kept for the map labels on the ship level. */
 export const HUD: Palette = {
   ink: 0xeef1ff,
   dim: 0x8f9bc0,

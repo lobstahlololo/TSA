@@ -6,13 +6,13 @@
  * The game returns here from the pause screen and from the ending screen, so it
  * opens and closes the same way. Nothing carries over: a run always starts clean.
  *
- * Look: a planet seen from orbit, a star field, one bright action bar, and hairline
- * panels. Same language as the HUD: deep navy, one cyan, wide letter spacing.
+ * Look: a bright morning sky, green hills, one sunny button, and paper cards.
+ * Friendly first: a young player should know where to start without reading much.
  */
 
 import Phaser from 'phaser';
-import { HUD, SPACE } from '../art/palette';
-import { brightBar, heading, label, panel, planetArc, starfield } from '../art/ui';
+import { UI } from '../art/palette';
+import { brightBar, cloud, heading, label, panel } from '../art/ui';
 import { profileFromSave, type SaveData } from '../core/save';
 import { CONTROL_HINTS } from '../data/keymap';
 import { FIRST_LEVEL, levelById } from '../data/levels';
@@ -88,70 +88,94 @@ export class TitleScene extends Phaser.Scene {
 
   private drawBackdrop(): void {
     const g = this.add.graphics().setDepth(0);
-    g.fillStyle(SPACE.voidDeep, 1);
-    g.fillRect(0, 0, VIEW_W, VIEW_H);
-    starfield(g, VIEW_W, VIEW_H, 150, 7);
+    // A bright morning sky: four flat bands, no gradient.
+    const sky = [0x5cb9e8, 0x79cbf0, 0x9adcf7, 0xc4ecfb];
+    sky.forEach((color, i) => {
+      g.fillStyle(color, 1);
+      g.fillRect(0, (VIEW_H / 4) * i, VIEW_W, VIEW_H / 4 + 1);
+    });
 
-    // The world below: a pixel planet, one atmosphere line, city lights on the night side.
-    planetArc(g, 950, 1250, 660, VIEW_H, 4);
+    // Sun, up right: one warm disc and a soft ring around it.
+    g.fillStyle(0xffe9a8, 0.4);
+    g.fillCircle(1150, 168, 74);
+    g.fillStyle(0xffd766, 1);
+    g.fillCircle(1150, 168, 52);
+    g.fillStyle(0xfff4c8, 1);
+    g.fillCircle(1134, 152, 22);
 
-    // A moon, up right, with three craters. Small on purpose: the planet is the landmark.
-    this.drawMoon(g, 1132, 132, 26);
+    cloud(g, 190, 116, 1.2);
+    cloud(g, 540, 74, 0.85);
+    cloud(g, 880, 168, 1.05);
+    cloud(g, 1160, 322, 0.7);
 
-    // Top rule with the entry line, and a quiet corner label.
-    g.lineStyle(1, HUD.accent, 0.3);
-    g.lineBetween(96, 58, 1184, 58);
-    g.lineStyle(1, HUD.accent, 0.12);
-    g.lineBetween(96, 662, 1184, 662);
+    // Hills: a far row, then a near row, each with a flat top and round shoulders.
+    g.fillStyle(0x8ecb6a, 1);
+    for (let i = 0; i < 6; i++) g.fillCircle(70 + i * 250, 610, 200);
+    g.fillRect(0, 610, VIEW_W, 110);
+    g.fillStyle(0x6cb554, 1);
+    for (let i = 0; i < 6; i++) g.fillCircle(10 + i * 270, 706, 170);
+    g.fillRect(0, 706, VIEW_W, 14);
+
+    // A few trees on the far hill, so the ground has a scale.
+    this.drawTree(g, 96, 596);
+    this.drawTree(g, 1190, 604);
+    this.drawTree(g, 300, 620);
+
+    // Tufts along the near hill.
+    g.fillStyle(0x88cf6a, 1);
+    for (let x = 20; x < VIEW_W; x += 46) {
+      g.fillRect(x, 682 - ((x / 46) % 3) * 4, 9, 4);
+    }
   }
 
-  private drawMoon(g: Phaser.GameObjects.Graphics, cx: number, cy: number, r: number): void {
-    g.fillStyle(SPACE.atmosphere, 0.14);
-    g.fillCircle(cx, cy, r + 3);
-    g.fillStyle(0xd9d4e6, 1);
-    g.fillCircle(cx, cy, r);
-    // Terminator: the right side falls into shade, so the moon has one direction of light.
-    g.fillStyle(0x9e97b8, 1);
-    g.fillCircle(cx + 6, cy, r - 2);
-    g.fillStyle(0x8c85a8, 1);
-    g.fillCircle(cx - 8, cy + 7, 5);
-    g.fillCircle(cx + 1, cy - 9, 3);
-    g.fillCircle(cx + 4, cy + 14, 4);
-    g.fillStyle(0xe8e4f4, 1);
-    g.fillCircle(cx - 12, cy - 6, 3);
+  private drawTree(g: Phaser.GameObjects.Graphics, cx: number, cy: number): void {
+    g.fillStyle(0x6b4423, 1);
+    g.fillRect(cx - 6, cy, 12, 46);
+    g.fillStyle(0x2f7a3f, 1);
+    g.fillCircle(cx, cy - 12, 38);
+    g.fillStyle(0x3f9a4c, 1);
+    g.fillCircle(cx - 6, cy - 22, 30);
+    g.fillStyle(0x6cc25a, 1);
+    g.fillCircle(cx - 14, cy - 32, 14);
   }
 
   private drawTitle(): void {
     label(this, 96, 40, 'DEEP SPACE   ·   HOLOGRAM PUZZLE STORY   ·   E FOR EVERYONE', {
       size: 12,
-      color: HUD.faint,
+      color: UI.inkSoft,
       spacing: 4,
     }).setDepth(2);
     label(this, 1184, 40, '2027 TSA   VIDEO GAME DESIGN', {
       size: 12,
-      color: HUD.faint,
+      color: UI.inkSoft,
       spacing: 4,
     })
       .setOrigin(1, 0)
       .setDepth(2);
 
-    // Chunky title: a dark bevel under a bright face, both on the pixel grid.
-    const titleStyle = { size: 62, spacing: 14 } as const;
-    label(this, 646, 92, 'HOLO DECK', { ...titleStyle, color: 0x0d1a33 })
+    // Chunky title: fat white letters with a thick brown outline and a soft shadow.
+    const titleStyle = { size: 64, spacing: 14 } as const;
+    label(this, 640, 86, 'HOLO DECK', {
+      ...titleStyle,
+      color: 0xffffff,
+      stroke: UI.edge,
+      strokeWidth: 12,
+    })
       .setOrigin(0.5, 0)
-      .setDepth(2);
-    const face = label(this, 640, 86, 'HOLO DECK', { ...titleStyle, color: HUD.ink }).setOrigin(0.5, 0).setDepth(3);
-    face.setShadow(2, 3, '#122a4a', 0, false, true);
-    const glint = this.add.graphics().setDepth(4);
-    glint.fillStyle(HUD.accent, 0.85);
-    glint.fillRect(412, 218, 96, 2);
-    glint.fillStyle(HUD.accent, 0.35);
-    glint.fillRect(516, 218, 352, 2);
+      .setDepth(3)
+      .setShadow(4, 6, '#2a1a10', 0, false, true);
+    const underline = this.add.graphics().setDepth(4);
+    underline.fillStyle(UI.sunny, 1);
+    underline.fillRoundedRect(420, 172, 440, 10, 5);
+    underline.lineStyle(3, UI.edge, 1);
+    underline.strokeRoundedRect(422, 174, 436, 6, 3);
 
-    label(this, 640, 236, 'one body, one camera, and the copies you leave behind', {
-      size: 15,
-      color: HUD.accent,
+    label(this, 640, 202, 'one body, one camera, and the copies you leave behind', {
+      size: 16,
+      color: UI.edge,
       spacing: 2,
+      stroke: 0xffffff,
+      strokeWidth: 5,
     })
       .setOrigin(0.5, 0)
       .setDepth(2);
@@ -163,7 +187,7 @@ export class TitleScene extends Phaser.Scene {
     ];
     label(this, 640, 268, premise.join('\n'), {
       size: 14,
-      color: HUD.dim,
+      color: UI.inkSoft,
       align: 'center',
       lineSpacing: 9,
       spacing: 1,
@@ -172,9 +196,11 @@ export class TitleScene extends Phaser.Scene {
       .setDepth(2);
 
     label(this, 640, 344, 'A recording repeats.  You do not.', {
-      size: 16,
-      color: HUD.mint,
+      size: 17,
+      color: 0xffffff,
       spacing: 3,
+      stroke: UI.edge,
+      strokeWidth: 6,
     })
       .setOrigin(0.5, 0)
       .setDepth(2);
@@ -186,7 +212,7 @@ export class TitleScene extends Phaser.Scene {
 
     const level = save ? levelById(save.levelId) : null;
     heading(this, 380, 404, save ? 'saved run' : 'no saved run', {
-      color: save ? HUD.mint : HUD.faint,
+      color: save ? UI.mintDeep : UI.inkSoft,
       size: 11,
       spacing: 5,
     }).setDepth(2);
@@ -194,7 +220,7 @@ export class TitleScene extends Phaser.Scene {
     brightBar(g, 380, 430, 520, 46);
     label(this, 640, 453, save ? '[E]   continue' : '[E]  or  [ENTER]     begin', {
       size: 18,
-      color: HUD.panel,
+      color: UI.edge,
       spacing: 4,
       align: 'center',
     })
@@ -203,15 +229,15 @@ export class TitleScene extends Phaser.Scene {
 
     // The plain facts under the bar: where a run resumes, or how saving works.
     let note = 'the first room teaches the whole mechanic';
-    let noteColor: number = HUD.faint;
+    let noteColor: number = UI.inkSoft;
     if (save) {
       note = `continue   level ${level?.number ?? 1} · ${(level?.name ?? 'deck').toUpperCase()}`;
-      noteColor = HUD.ink;
+      noteColor = UI.ink;
     } else if (loaded.status === 'unreadable') {
       // A save we cannot read is dropped, and the screen says so plainly.
       clearSave();
       note = `${loaded.reason} A new run starts now.`;
-      noteColor = HUD.danger;
+      noteColor = UI.danger;
     }
     label(this, 640, 492, note, { size: 13, color: noteColor, spacing: 2, align: 'center' })
       .setOrigin(0.5, 0)
@@ -219,7 +245,7 @@ export class TitleScene extends Phaser.Scene {
 
     label(this, 640, 516, save ? '[N]   new run' : 'progress saves when you enter a room', {
       size: 12,
-      color: HUD.dim,
+      color: UI.inkSoft,
       spacing: 3,
       align: 'center',
     })
@@ -228,7 +254,7 @@ export class TitleScene extends Phaser.Scene {
 
     const go = label(this, 640, 556, save ? 'a new run clears the saved game' : '', {
       size: 11,
-      color: HUD.faint,
+      color: UI.inkSoft,
       spacing: 2,
       align: 'center',
     })
@@ -238,30 +264,32 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private drawControls(): void {
-    // The controls sit on the planet, so they get their own dark plate to stay legible.
-    panel(this.add.graphics().setDepth(1), 96, 552, 1088, 96, { fillAlpha: 0.92, ticks: false });
+    // Controls sit on the hills, so they get their own card.
+    panel(this.add.graphics().setDepth(1), 96, 548, 1088, 116, { radius: 14 });
 
-    heading(this, 116, 562, 'controls  ·  esc pauses, then q returns here', {
-      size: 10,
-      color: HUD.faint,
-      spacing: 4,
+    heading(this, 120, 560, 'controls  ·  esc pauses, then q returns here', {
+      size: 11,
+      color: UI.heading,
+      spacing: 3,
     }).setDepth(2);
 
     const half = Math.ceil(CONTROL_HINTS.length / 2);
     CONTROL_HINTS.forEach((hint, index) => {
       const column = index < half ? 0 : 1;
       const row = column === 0 ? index : index - half;
-      const x = 116 + column * 540;
-      const y = 586 + row * 17;
-      label(this, x, y, hint.keys, { size: 12, color: HUD.ink, spacing: 2 }).setDepth(2);
-      label(this, x + 156, y, hint.text, { size: 12, color: HUD.dim, spacing: 1 }).setDepth(2);
+      const x = 120 + column * 540;
+      const y = 586 + row * 19;
+      label(this, x, y, hint.keys, { size: 12, color: UI.ink, spacing: 2 }).setDepth(2);
+      label(this, x + 156, y, hint.text, { size: 12, color: UI.inkSoft, spacing: 1 }).setDepth(2);
     });
 
-    // Footer sits on open space, left of the planet, so it never fights the art.
-    label(this, 96, 656, 'V0.1.0   ·   THREE LEVELS   ·   TEN PUZZLES   ·   TWO ENDINGS   ·   NO COMBAT', {
+    label(this, 640, 674, 'V0.1.0   ·   THREE LEVELS   ·   TEN PUZZLES   ·   TWO ENDINGS   ·   NO COMBAT', {
       size: 10,
-      color: HUD.faint,
+      color: UI.edge,
       spacing: 3,
-    }).setDepth(2);
+      align: 'center',
+    })
+      .setOrigin(0.5, 0)
+      .setDepth(2);
   }
 }

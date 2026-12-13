@@ -37,7 +37,10 @@ export function doorAt(id: string, x: number, channel: string, label: string): D
   return { id, rect: { x, y: DOOR_TOP, w: 40, h: DOOR_H }, channel, label };
 }
 
-/** Standard sign position at the left of a room. */
+/**
+ * Standard sign position at the left of a room.
+ * Low enough to clear the HUD panel in the top-left corner of the screen.
+ */
 export function signAt(roomIndex: number, title: string, lines: string[]) {
-  return { x: roomIndex * ROOM_W + 70, y: 88, title, lines };
+  return { x: roomIndex * ROOM_W + 70, y: 132, title, lines };
 }

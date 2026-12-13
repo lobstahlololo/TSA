@@ -1,15 +1,15 @@
 /**
  * ui.ts — the shared visual language for the title screen, HUD, and menus.
- * Owns: reusable draw helpers (panels, starfield, planet) and the text style.
+ * Owns: reusable draw helpers (cards, buttons, pills, sky, planet) and text style.
  * Does not own: layout. Each scene decides where its panels go.
  *
- * The language, taken from the one reference the team agreed on:
- * deep navy space, one cyan hairline per panel, square corners, small caps with
- * wide letter spacing, and light only where it means something.
+ * The language: warm paper cards with a thick brown edge and a soft shadow, big
+ * friendly lettering, and candy colours for anything you can press. It is meant
+ * to read at a glance on a bright map, and to look like a game you want to touch.
  */
 
 import type Phaser from 'phaser';
-import { HUD, SPACE } from './palette';
+import { HUD, SPACE, UI } from './palette';
 
 export const FONT = 'monospace';
 
@@ -21,11 +21,13 @@ export function hex(color: number): string {
 export interface TextOptions {
   size?: number;
   color?: number | string;
-  /** Extra space between letters. Headings use 4, body copy uses 1. */
+  /** Extra space between letters. Headings use 3, body copy uses 1. */
   spacing?: number;
   align?: 'left' | 'center' | 'right';
   wrap?: number;
   lineSpacing?: number;
+  stroke?: number | string;
+  strokeWidth?: number;
 }
 
 /** One text style for the whole interface, so nothing drifts. */
@@ -38,17 +40,21 @@ export function label(
 ): Phaser.GameObjects.Text {
   const style: Phaser.Types.GameObjects.Text.TextStyle = {
     fontFamily: FONT,
-    fontSize: `${options.size ?? 13}px`,
-    color: typeof options.color === 'string' ? options.color : hex(options.color ?? HUD.ink),
+    fontSize: `${options.size ?? 14}px`,
+    color: typeof options.color === 'string' ? options.color : hex(options.color ?? UI.ink),
     align: options.align ?? 'left',
     letterSpacing: options.spacing ?? 1,
     lineSpacing: options.lineSpacing ?? 7,
   };
   if (options.wrap) style.wordWrap = { width: options.wrap };
+  if (options.stroke) {
+    style.stroke = typeof options.stroke === 'string' ? options.stroke : hex(options.stroke);
+    style.strokeThickness = options.strokeWidth ?? 4;
+  }
   return scene.add.text(x, y, text, style);
 }
 
-/** A heading: small caps, wide spacing, muted cyan. */
+/** A heading: bold letters in warm terracotta, wide spacing. */
 export function heading(
   scene: Phaser.Scene,
   x: number,
@@ -57,9 +63,9 @@ export function heading(
   options: TextOptions = {},
 ): Phaser.GameObjects.Text {
   return label(scene, x, y, text.toUpperCase(), {
-    size: 12,
-    color: HUD.accent,
-    spacing: 5,
+    size: 13,
+    color: UI.heading,
+    spacing: 3,
     ...options,
   });
 }
@@ -69,15 +75,19 @@ export interface PanelOptions {
   fillAlpha?: number;
   edge?: number;
   edgeAlpha?: number;
-  /** The inset hairline that makes a panel read as a screen, not a card. */
+  /** The thin bright line just inside the border. */
   inner?: boolean;
-  /** Short bright ticks at the four corners. */
+  /** Short corner ticks, for the rare technical panel. */
   ticks?: boolean;
+  /** Corner radius. Cards use 16, chips use 10. */
+  radius?: number;
+  /** The soft drop shadow that lifts a card off the map. */
+  shadow?: boolean;
 }
 
 /**
- * A panel: flat navy fill, one 1 px edge, one inset hairline, corner ticks.
- * Square corners on purpose. No shadow, no gradient.
+ * A card: paper fill, thick brown edge, a bright inner line, and a soft shadow.
+ * Rounded on purpose. This is the one shape the whole interface uses.
  */
 export function panel(
   g: Phaser.GameObjects.Graphics,
@@ -87,44 +97,82 @@ export function panel(
   h: number,
   options: PanelOptions = {},
 ): void {
-  const edge = options.edge ?? HUD.accent;
-  const edgeAlpha = options.edgeAlpha ?? 0.34;
-  g.fillStyle(options.fill ?? HUD.panel, options.fillAlpha ?? 0.94);
-  g.fillRect(x, y, w, h);
-  g.lineStyle(1, edge, edgeAlpha);
-  g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-  if (options.inner !== false) {
-    g.lineStyle(1, edge, edgeAlpha * 0.4);
-    g.strokeRect(x + 3.5, y + 3.5, w - 7, h - 7);
+  const edge = options.edge ?? UI.edge;
+  const radius = options.radius ?? 16;
+  if (options.shadow !== false) {
+    g.fillStyle(UI.shadow, 0.22);
+    g.fillRoundedRect(x + 5, y + 6, w, h, radius);
   }
-  if (options.ticks !== false) {
-    const t = 7;
-    g.lineStyle(1, edge, 0.9);
-    g.lineBetween(x, y, x + t, y);
-    g.lineBetween(x, y, x, y + t);
-    g.lineBetween(x + w, y, x + w - t, y);
-    g.lineBetween(x + w, y, x + w, y + t);
-    g.lineBetween(x, y + h, x + t, y + h);
-    g.lineBetween(x, y + h, x, y + h - t);
-    g.lineBetween(x + w, y + h, x + w - t, y + h);
-    g.lineBetween(x + w, y + h, x + w, y + h - t);
+  g.fillStyle(options.fill ?? UI.paper, options.fillAlpha ?? 1);
+  g.fillRoundedRect(x, y, w, h, radius);
+  g.lineStyle(4, edge, options.edgeAlpha ?? 1);
+  g.strokeRoundedRect(x + 2, y + 2, w - 4, h - 4, radius);
+  if (options.inner !== false) {
+    g.lineStyle(2, UI.paperLight, 0.85);
+    g.strokeRoundedRect(x + 8, y + 8, w - 16, h - 16, Math.max(4, radius - 6));
+  }
+  if (options.ticks) {
+    const t = 8;
+    g.lineStyle(3, UI.sunny, 0.95);
+    g.lineBetween(x + 12, y + 2, x + 12 + t, y + 2);
+    g.lineBetween(x + 12, y + h - 2, x + 12 + t, y + h - 2);
+    g.lineBetween(x + w - 12, y + 2, x + w - 12 - t, y + 2);
+    g.lineBetween(x + w - 12, y + h - 2, x + w - 12 - t, y + h - 2);
   }
 }
 
-/** A filled bar: the one bright shape on a screen, used for the primary action. */
+/** A bright, pressable button: the one thing on a screen you are meant to hit. */
 export function brightBar(
   g: Phaser.GameObjects.Graphics,
   x: number,
   y: number,
   w: number,
   h: number,
+  color = UI.sunny,
 ): void {
-  g.fillStyle(SPACE.action, 0.92);
-  g.fillRect(x, y, w, h);
-  g.fillStyle(0xffffff, 0.5);
-  g.fillRect(x, y, w, 1);
-  g.lineStyle(1, 0xffffff, 0.7);
-  g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  g.fillStyle(UI.shadow, 0.22);
+  g.fillRoundedRect(x + 3, y + 4, w, h, 12);
+  g.fillStyle(color, 1);
+  g.fillRoundedRect(x, y, w, h, 12);
+  g.fillStyle(UI.paperLight, 0.55);
+  g.fillRoundedRect(x + 5, y + 4, w - 10, Math.round(h * 0.34), 8);
+  g.lineStyle(4, UI.edge, 1);
+  g.strokeRoundedRect(x + 2, y + 2, w - 4, h - 4, 12);
+}
+
+/** A rounded track for a bar, so progress reads as a candy stripe. */
+export function pill(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  fill: number,
+  ratio = 1,
+): void {
+  g.fillStyle(UI.track, 1);
+  g.fillRoundedRect(x, y, w, h, h / 2);
+  g.lineStyle(2, UI.edge, 0.5);
+  g.strokeRoundedRect(x + 1, y + 1, w - 2, h - 2, h / 2);
+  if (ratio > 0) {
+    g.fillStyle(fill, 1);
+    g.fillRoundedRect(x + 2, y + 2, Math.max(h, (w - 4) * Math.min(1, ratio)), h - 4, (h - 4) / 2);
+  }
+}
+
+/** A small chip, for a tag or a key cap. */
+export function chip(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color = UI.sky,
+): void {
+  g.fillStyle(color, 1);
+  g.fillRoundedRect(x, y, w, h, 8);
+  g.lineStyle(3, UI.edge, 1);
+  g.strokeRoundedRect(x + 1.5, y + 1.5, w - 3, h - 3, 8);
 }
 
 /** Small deterministic random, so a backdrop is the same on every load. */
@@ -136,10 +184,7 @@ function rng(seed: number): () => number {
   };
 }
 
-/**
- * Stars: mostly 1 px, a few 2 px, one in ten lavender, and four with a cross
- * sparkle. Hand-picked sizes, not a uniform sprinkle.
- */
+/** Stars, for the night sky and the ending. */
 export function starfield(
   g: Phaser.GameObjects.Graphics,
   w: number,
@@ -157,25 +202,21 @@ export function starfield(
     g.fillStyle(color, 0.25 + random() * 0.6);
     g.fillRect(x, y, size, size);
   }
-  const sparks: [number, number][] = [
-    [Math.round(w * 0.16), Math.round(h * 0.18)],
-    [Math.round(w * 0.78), Math.round(h * 0.3)],
-    [Math.round(w * 0.62), Math.round(h * 0.12)],
-    [Math.round(w * 0.34), Math.round(h * 0.42)],
-  ];
-  for (const [x, y] of sparks) {
-    g.fillStyle(SPACE.star, 0.9);
-    g.fillRect(x, y, 1, 1);
-    g.fillStyle(SPACE.star, 0.35);
-    g.fillRect(x - 2, y, 5, 1);
-    g.fillRect(x, y - 2, 1, 5);
-  }
+}
+
+/** A fluffy cloud: three fat circles and a flat base. */
+export function cloud(g: Phaser.GameObjects.Graphics, cx: number, cy: number, scale = 1): void {
+  const r = 18 * scale;
+  g.fillStyle(0xffffff, 0.85);
+  g.fillCircle(cx - r, cy, r);
+  g.fillCircle(cx + r * 0.6, cy - r * 0.3, r * 0.95);
+  g.fillCircle(cx, cy - r * 0.7, r * 1.15);
+  g.fillRoundedRect(cx - r * 1.7, cy, r * 3.4, r * 1.1, r * 0.5);
 }
 
 /**
- * A planet seen from orbit: a stepped arc of pixel bands at the bottom of the
- * screen, a lit atmosphere rim, and a few city lights on the night side.
- * Drawn in whole pixels so it matches the sprite density.
+ * A planet seen from orbit: a stepped arc of pixel bands, a lit atmosphere rim,
+ * and a few city lights on the night side.
  */
 export function planetArc(
   g: Phaser.GameObjects.Graphics,
@@ -197,7 +238,6 @@ export function planetArc(
     g.fillRect(x0, y, x1 - x0, step);
   }
 
-  // Land: irregular blocks clipped to the disc, one raised value.
   for (const row of body) {
     for (let x = row.x0; x < row.x1; x += step) {
       const noise = random();
@@ -211,7 +251,6 @@ export function planetArc(
     }
   }
 
-  // Night side: a few amber city lights, only on the left third.
   for (const row of body) {
     for (let x = row.x0; x < row.x1; x += step) {
       if (x > cx - radius * 0.35) continue;
@@ -222,7 +261,6 @@ export function planetArc(
     }
   }
 
-  // Atmosphere: one bright line along the top of the arc, plus a thin halo.
   const top = body[0];
   if (top) {
     g.fillStyle(SPACE.atmosphere, 0.85);

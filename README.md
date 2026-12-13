@@ -2,8 +2,9 @@
 
 Deep-space puzzle RPG, 2027 TSA Video Game Design entry.
 Repo: https://github.com/lobstahlololo/TSA
-Look: deep navy space, one cyan hairline, and 16 × 24 pixel sprites drawn at 2×, in the
-style the team set with the `nichenaut.app` reference (`ART_DIRECTION.md`).
+Look: a top-down tile map in the classic RPG style — grass, a dirt road, hedges, trees,
+street lamps, and chunky props — with 16 × 24 pixel sprites drawn at 2×. The interface
+is warm paper cards, thick brown edges, and big friendly buttons (`ART_DIRECTION.md`).
 This repository holds a **complete three-level playable slice**: recording, replay, ten
 puzzles, the alien town, a three-attribute progression layer, the captain's crew
 recordings, and two endings. Story and clues: `STORY.md`. Progression: `PROGRESSION.md`.
@@ -117,7 +118,7 @@ build and no purchase can block the story. See `PROGRESSION.md`.
 
 ## Status
 
-Working and verified: the title screen, the one-slot save with continue, recording, replay, ten solvable puzzles
+Working and verified: the tile map for all three zones, the title screen, the one-slot save with continue, recording, replay, ten solvable puzzles
 across three levels, level chaining, pause, reset, the progression layer, the four-person town, crew logs,
 fifteen clues, the character sheet, both endings, the ending screen, quit to title, and restart, 110 unit tests,
 five browser QA scripts, and the production build.

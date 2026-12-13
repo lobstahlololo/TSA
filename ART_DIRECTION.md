@@ -37,7 +37,8 @@ That contrast is the whole visual thesis. If a player can tell which half of the
 | Native resolution | 320 × 180 | The only space art is authored in |
 | Display scale | 4× integer → 1280 × 720 | Never fractional. Never smooth-scaled |
 | Filtering | nearest neighbour | `pixelArt: true`, antialias off |
-| Tile size | 16 × 16 | All level geometry snaps to this grid |
+| Map tile | 40 × 40 | Ground, road, and walls snap to this grid |
+| Tile size | 16 × 16 | Props and sprites use this smaller grid |
 | Room size | 20 × 11.25 tiles | Camera shows one room per puzzle |
 | Player sprite | 16 × 24, drawn at 2× = 32 × 48 | Fills the 34 × 48 body box |
 | Crew sprite | 16 × 24, drawn at 2× | Lavender suit, coat seam, cyan visor |
@@ -158,23 +159,27 @@ Each sprite is a 16 x 24 grid of roles: `#` outline, `L` highlight, `W` suit, `G
 
 ### 4.6 Interface
 
+Warm paper, one thick brown edge, and candy colours. Chosen to read on a bright map
+and to feel friendly to a young player.
+
 | Role | Hex | Notes |
 | --- | --- | --- |
-| ink | `#EEF1FF` | Body text and headings |
-| dim | `#8F9BC0` | Supporting lines |
-| faint | `#5B6688` | Labels, rules, footers |
-| accent | `#7FE3FF` | One hairline per panel, and the primary bar |
-| accent soft | `#2B6D86` | Low-emphasis edges |
-| lavender | `#9E9EFF` | Second accent, sparingly |
-| mint | `#8FF2C8` | Success and done states |
-| warn | `#FFD166` | Held sequences, endings |
-| danger | `#FF6B78` | Recording only |
-| panel | `#080B16` | Panel fill |
-| panel raised | `#11172A` | Bar tracks |
-| link | `#9FE8FF` | Notices |
-| action | `#8EF0FF` | The filled primary button |
-
-Panels are square. They carry one 1 px edge, one inset hairline at 40 % of that edge, and four short corner ticks. No rounded corners, no shadow, no gradient.
+| paper | `#FDF6E3` | Card fill |
+| paper light | `#FFFFFF` | The inner line and button highlight |
+| track | `#E3D3B4` | Empty part of a bar |
+| edge | `#6B4423` | The 4 px card border, and label text on a sunny button |
+| edge soft | `#A97A4E` | Lighter borders |
+| ink | `#3F2A16` | Body text |
+| ink soft | `#6F5236` | Secondary text |
+| heading | `#B4552A` | Headings and key caps |
+| sky | `#6FC9F0` | Sky, chips |
+| sunny | `#FFCC4D` | The primary button, highlights |
+| coral | `#FF8A7A` | Warnings, the bad ending |
+| mint | `#7FE0A8` / deep `#2F9E63` | Progress, success; deep for text |
+| lilac | `#B9A6FF` | Rare accent |
+| grass | `#6CC25A` | Hologram progress |
+| danger | `#E8543F` | Recording only |
+| shadow | `#2A1A10` | Card shadow, at 22 % |
 
 ### 4.7 Deep space
 
@@ -242,15 +247,36 @@ The rule is: **luminous, transparent, and clearly not solid.** Nothing more.
 7. **Depth by value, not blur.** Distant layers are lighter and lower contrast. No depth-of-field.
 8. **Room reads in one look.** A puzzle must be understandable from a single 320 × 180 view.
 
+### 8.1 The tile map
+
+The level is drawn as a tile map at 40 × 40 per tile, so it lines up with the 40 px walls in the level files.
+
+| Zone | Ground | Walls | Props |
+| --- | --- | --- | --- |
+| Planet | grass with tufts and flowers, a dirt road between the doors | hedge with a lit top and a dark lip, a tree line behind it | trees, bushes, tall grass, rocks |
+| Town | the same grass, a sand road | plaster fence wall | street lamps, crates, fences, bushes |
+| Ship | steel plate with seams and bolts, a walkway band | steel wall with rivets and one cyan trim | vents and cable runs |
+
+Rules:
+
+- **Ground is baked once.** Each room is drawn into a texture on load, then drawn as one image. A room is a few thousand shapes, and a `Graphics` object is rebuilt every frame, so drawing it live costs the frame rate.
+- **No per-tile colour swaps.** One base colour, then soft patches, tufts and pebbles placed by a fixed hash. A checkerboard of tile colours reads as a grid, not as ground.
+- **Props never change the rules.** Doors, plates, machines and exits are drawn inside the rect the level file already uses. Nothing moves, and no collision comes from art.
+- **Map text gets its own surface.** A sign sits on a cream board, a label carries a light outline, and the HUD uses dark chips over the bright map.
+
 ## 9. Interface styling
 
-- **No cards, no dashboards, no rounded panels.** Interface is thin lines and bracketed corners on the native pixel grid.
-- Text: 5 × 7 bitmap font, 1 px letter spacing, no antialiasing. A 7 × 9 font for the text-size option.
-- HUD anchors: recorder bottom-left, hologram bottom-right, prompt floats above the player, notices top-centre, pause centred.
-- Two accent colours on screen at most. Record red is used for nothing else.
-- Interaction prompt is a short label with a key cap, never a dialog box.
-- Every HUD element sits outside the 24 px band around the player.
-- Subtitles: 3 lines maximum, bottom-centre, `#E7F4FA` on 70% `#060C12`.
+The interface is for a young player. Warm paper cards, a thick brown edge, a soft
+shadow, and big friendly letters. You should know where to press without reading much.
+
+- **One card shape.** Paper fill, 4 px brown edge, a 2 px bright inner line, and a soft shadow. Radius 16 for menus and 14 for the HUD. Every screen uses it.
+- **One pressable shape.** A sunny bar with a 4 px edge and a dark brown label. One per screen at most.
+- **Colour has meaning.** Paper for surfaces, terracotta for headings, grass for progress, sunny for the main action, coral for a warning, red for recording only.
+- **Text is ink on paper.** Body `#3F2A16`, secondary `#6F5236`. No text smaller than 10 px, and 14 px for anything you must read.
+- **On the map, text carries a halo.** Labels get a light stroke; the room name and the level name sit on small paper chips.
+- **Bars are pills.** A rounded track and a rounded fill, so progress reads at a glance.
+- HUD anchors: recorder top-left, hologram top-right, character bottom-left, prompt above the player, story line low centre.
+- Banned: dark technical panels, thin hairlines on their own, tiny grey labels, and more than three cards on screen at once.
 
 ## 10. Asset naming
 
