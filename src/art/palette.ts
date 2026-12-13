@@ -1,11 +1,15 @@
 /**
- * palette.ts — the approved colour sets for each zone, plus actors, holograms, and HUD.
+ * palette.ts — the approved colour sets for each zone, actors, holograms, space, and HUD.
  * Owns: colour values only.
  * Does not own: where a colour is used (the scene decides).
  *
  * Rule: a colour belongs to one zone's palette. A prop with a colour from another
  * zone's palette is a review failure, because it breaks the sense of place.
  * Values are mid-tone first; light and dark are hand-picked, never auto-generated.
+ *
+ * Reference: the shared interface reference (nichenaut.app) sets the space and
+ * interface values — deep navy, one cyan, lavender as the second accent, and
+ * near-white ink. The zone palettes keep their own hues underneath it.
  */
 
 export type Palette = Record<string, number>;
@@ -15,30 +19,30 @@ export type Palette = Record<string, number>;
  * Away from Earth green: violet sky, coral flora, teal spores, warm sand.
  */
 export const PLANET: Palette = {
-  outline: 0x1a1226,
-  sky0: 0x2a1b4a, // deep violet, top
-  sky1: 0x452a63,
-  sky2: 0x8a4a6e,
-  sky3: 0xd9786b, // coral band at the horizon
-  star: 0xf2e4ff,
-  moon: 0xf2d9c4,
-  moonShade: 0xc9a98f,
-  hillFar: 0x3b2a57,
-  hillMid: 0x4e3465,
-  mossDark: 0x24564a,
-  mossMid: 0x32705c,
-  mossLight: 0x4a9775,
-  floraDeep: 0xa34a52,
-  flora: 0xe8735e,
+  outline: 0x141024,
+  sky0: 0x1e1436, // deepest violet, top
+  sky1: 0x35204f,
+  sky2: 0x6e3a63,
+  sky3: 0xd1706a, // coral band at the horizon
+  star: 0xeef1ff,
+  moon: 0xe9dcd6,
+  moonShade: 0xa896b4,
+  hillFar: 0x33265a,
+  hillMid: 0x452f63,
+  mossDark: 0x1f4a44,
+  mossMid: 0x2b6355,
+  mossLight: 0x42907a,
+  floraDeep: 0x9a4358,
+  flora: 0xe0705f,
   floraLight: 0xf2a07a,
   spore: 0x6fd3c7,
   sporeLight: 0xa8f0e4,
-  stone: 0x6b5b7a,
-  stoneLight: 0x8d7c9c,
-  sand: 0xc0a47f,
-  sandLight: 0xdcc6a4,
+  stone: 0x5f5276,
+  stoneLight: 0x83749a,
+  sand: 0xb59a7c,
+  sandLight: 0xd8c2a4,
   podMetal: 0xb9a98f,
-  podShade: 0x7a6a56,
+  podShade: 0x6f6052,
   rimLight: 0xffd9a8,
 };
 
@@ -47,81 +51,101 @@ export const PLANET: Palette = {
  * Terracotta and ochre walls, plum shadows, teal cloth, one warm window light.
  */
 export const TOWN: Palette = {
-  outline: 0x1c1220,
-  sky0: 0x35204c,
-  sky1: 0x6b3a58,
-  sky2: 0x9c5a55,
+  outline: 0x161020,
+  sky0: 0x241638,
+  sky1: 0x4e2a4e,
+  sky2: 0x8c504f,
   star: 0xffe9cf,
   wall: 0xc9995a,
   wallLight: 0xe3bc86,
   wallShadow: 0x8a6236,
   roof: 0xb4543c,
   roofLight: 0xd97a52,
-  roofDark: 0x7e3728,
-  tileSeam: 0x6a2c22,
-  street: 0x4a3a42,
-  cobble: 0x5e4a52,
-  cobbleLight: 0x6d5660,
-  shadow: 0x2a1b30,
+  roofDark: 0x6f3226,
+  tileSeam: 0x5c2620,
+  street: 0x332c3c,
+  cobble: 0x473a4e,
+  cobbleLight: 0x584758,
+  shadow: 0x1c1226,
   window: 0xffc66b,
   windowDim: 0xc98a3e,
-  frame: 0x3a2a24,
+  frame: 0x33241f,
   cloth: 0x2e6f6b,
   clothLight: 0x4e9c92,
   plant: 0x5a8f72,
   plantDark: 0x3d6a56,
   lantern: 0xffd98a,
   lanternGlow: 0xff9d4a,
-  stone: 0x8d7c7a,
+  stone: 0x8d7c8a,
 };
 
 /**
  * Abandoned ship, interior. Isolated, industrial, advanced.
- * Cold graphite and steel, one signal cyan, one warm emergency accent.
+ * Cold navy-graphite and steel, one signal cyan, one warm emergency accent.
  */
 export const SHIP: Palette = {
-  outline: 0x080c12,
-  wallDark: 0x151d28,
-  wall: 0x1f2836,
-  wallLight: 0x2a3646,
-  panelEdge: 0x3d4f63,
-  rivet: 0x50647a,
-  grate: 0x101821,
-  grateLight: 0x1c2734,
-  floor: 0x161f2a,
-  floorLight: 0x222d3a,
-  walkway: 0x27333f,
-  pipe: 0x33445a,
-  pipeLight: 0x47607d,
+  outline: 0x05070f,
+  wallDark: 0x0b1220,
+  wall: 0x131c2e,
+  wallLight: 0x1b2740,
+  panelEdge: 0x2c3d5c,
+  rivet: 0x415c7a,
+  grate: 0x080d18,
+  grateLight: 0x121b2c,
+  floor: 0x0c1322,
+  floorLight: 0x151f33,
+  walkway: 0x18243a,
+  pipe: 0x27374f,
+  pipeLight: 0x3b5170,
   light: 0xc9ecff,
-  signal: 0x4be0ff,
-  signalDim: 0x1d8aa8,
+  signal: 0x7fe3ff,
+  signalDim: 0x2b7b9b,
   emergency: 0xff8a5c,
-  scuff: 0x5c6f80,
+  scuff: 0x4a5d76,
   dust: 0xd8ecff,
 };
 
 /** Holograms are one shared language on purpose: they must read the same in every zone. */
 export const HOLOGRAM: Palette = {
-  core: 0xd6f8ff,
-  body: 0x8ceaff,
-  mid: 0x4be0ff,
-  rim: 0x24c8f0,
-  deep: 0x1686b4,
-  afterimage: 0x4be0ff,
-  glitch: 0xbff4ff,
+  core: 0xe6fbff,
+  body: 0xa8f0ff,
+  mid: 0x7fe3ff,
+  rim: 0x4cc9f0,
+  deep: 0x1e7fa8,
+  afterimage: 0x7fe3ff,
+  glitch: 0xcff7ff,
 };
 
-/** Interface. Flat ink, thin lines, no cards. */
+/** Interface. Flat ink, thin lines, no cards, no rounded corners. */
 export const HUD: Palette = {
-  ink: 0xe7f4fa,
-  dim: 0x8fb0c2,
-  faint: 0x4a657a,
-  accent: 0x4be0ff,
-  warn: 0xffc66b,
+  ink: 0xeef1ff,
+  dim: 0x8f9bc0,
+  faint: 0x5b6688,
+  accent: 0x7fe3ff,
+  accentSoft: 0x2b6d86,
+  lavender: 0x9e9eff,
+  mint: 0x8ff2c8,
+  warn: 0xffd166,
   danger: 0xff6b78,
-  panel: 0x060c12,
+  panel: 0x080b16,
+  panelRaised: 0x11172a,
   link: 0x9fe8ff,
+};
+
+/** Deep space: the title screen, the level backdrop, and the planet in orbit. */
+export const SPACE: Palette = {
+  void: 0x05060f,
+  voidDeep: 0x03040a,
+  dust: 0x0a0e1c,
+  star: 0xeef1ff,
+  planet: 0x141c34,
+  planetShade: 0x0c1324,
+  land: 0x234a4a,
+  landLight: 0x356a5c,
+  cloud: 0x9fb6d6,
+  atmosphere: 0x7fe3ff,
+  lights: 0xffc46b,
+  action: 0x8ef0ff,
 };
 
 export const ZONES = { planet: PLANET, town: TOWN, ship: SHIP } as const;

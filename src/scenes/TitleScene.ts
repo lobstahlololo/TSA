@@ -5,17 +5,22 @@
  *
  * The game returns here from the pause screen and from the ending screen, so it
  * opens and closes the same way. Nothing carries over: a run always starts clean.
+ *
+ * Look: a planet seen from orbit, a star field, one bright action bar, and hairline
+ * panels. Same language as the HUD: deep navy, one cyan, wide letter spacing.
  */
 
 import Phaser from 'phaser';
+import { HUD, SPACE } from '../art/palette';
+import { brightBar, heading, label, panel, planetArc, starfield } from '../art/ui';
 import { profileFromSave, type SaveData } from '../core/save';
 import { CONTROL_HINTS } from '../data/keymap';
 import { FIRST_LEVEL, levelById } from '../data/levels';
 import { clearSave, readSave } from '../systems/saveStore';
 import { session } from '../systems/session';
 
-const MONO = 'monospace';
 const VIEW_W = 1280;
+const VIEW_H = 720;
 
 export class TitleScene extends Phaser.Scene {
   private started = false;
@@ -38,55 +43,20 @@ export class TitleScene extends Phaser.Scene {
       this.scene.stop(key);
     }
 
-    this.drawBackdrop();
-    this.drawText();
-    this.drawControls();
-
     const loaded = readSave();
     const save = loaded.status === 'ok' ? loaded.save : null;
-    let note = 'the first room teaches the whole mechanic';
-    if (save) {
-      const level = levelById(save.levelId);
-      note = `continue   level ${level?.number ?? 1} · ${(level?.name ?? 'deck').toUpperCase()}`;
-    } else if (loaded.status === 'unreadable') {
-      // A save we cannot read is dropped, and the screen says so plainly.
-      clearSave();
-      note = `${loaded.reason} A new run starts now.`;
-    }
 
-    this.add
-      .text(640, 564, note, {
-        fontFamily: MONO,
-        fontSize: '14px',
-        color: save ? '#8ff2c8' : loaded.status === 'unreadable' ? '#ffb4a2' : '#5f8aa5',
-      })
-      .setOrigin(0.5, 0.5)
-      .setDepth(2);
-
-    this.add
-      .text(640, 604, save ? '[E]  continue        [N]  new run' : '[E]  or  [ENTER]     begin', {
-        fontFamily: MONO,
-        fontSize: '16px',
-        color: '#8ff2c8',
-      })
-      .setOrigin(0.5, 0.5)
-      .setDepth(2);
-    const go = this.add
-      .text(640, 632, save ? 'a new run clears the saved game' : 'progress saves when you enter a room', {
-        fontFamily: MONO,
-        fontSize: '12px',
-        color: '#5f8aa5',
-      })
-      .setOrigin(0.5, 0.5)
-      .setDepth(2);
-    this.tweens.add({ targets: go, alpha: 0.55, duration: 1600, yoyo: true, repeat: -1 });
+    this.drawBackdrop();
+    this.drawTitle();
+    this.drawActions(save, loaded);
+    this.drawControls();
 
     for (const key of ['keydown-E', 'keydown-ENTER', 'keydown-SPACE']) {
       this.input.keyboard?.on(key, () => this.begin(save));
     }
     this.input.keyboard?.on('keydown-N', () => this.begin(null));
 
-    this.cameras.main.fadeIn(400, 3, 7, 13);
+    this.cameras.main.fadeIn(400, 5, 6, 15);
 
     if (import.meta.env.DEV) {
       window.__HOLO_TITLE__ = { scene: this };
@@ -108,7 +78,7 @@ export class TitleScene extends Phaser.Scene {
     const start = save
       ? { levelId: save.levelId, roomId: save.roomId }
       : { levelId: FIRST_LEVEL.id };
-    this.cameras.main.fadeOut(320, 3, 7, 13);
+    this.cameras.main.fadeOut(320, 5, 6, 15);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.scene.start('LevelScene', start);
     });
@@ -118,48 +88,72 @@ export class TitleScene extends Phaser.Scene {
 
   private drawBackdrop(): void {
     const g = this.add.graphics().setDepth(0);
-    g.fillStyle(0x03070d, 1);
-    g.fillRect(0, 0, VIEW_W, 720);
+    g.fillStyle(SPACE.voidDeep, 1);
+    g.fillRect(0, 0, VIEW_W, VIEW_H);
+    starfield(g, VIEW_W, VIEW_H, 150, 7);
 
-    // A dark deck seen from above: faint tiles, then a lit band behind the title.
-    g.lineStyle(1, 0x122232, 0.8);
-    for (let x = 0; x <= VIEW_W; x += 40) g.lineBetween(x, 0, x, 720);
-    for (let y = 0; y <= 720; y += 40) g.lineBetween(0, y, VIEW_W, y);
+    // The world below: a pixel planet, one atmosphere line, city lights on the night side.
+    planetArc(g, 950, 1250, 660, VIEW_H, 4);
 
-    g.fillStyle(0x0a1a26, 0.85);
-    g.fillRect(0, 96, VIEW_W, 552);
+    // A moon, up right, with three craters. Small on purpose: the planet is the landmark.
+    this.drawMoon(g, 1132, 132, 26);
 
-    // One projected body, standing where the title is not: the game's shape in one line.
-    g.fillStyle(0x6fe3ff, 0.1);
-    g.fillRoundedRect(1000, 210, 116, 150, 26);
-    g.lineStyle(1.5, 0x6fe3ff, 0.35);
-    g.strokeRoundedRect(1000, 210, 116, 150, 26);
-    g.lineStyle(1, 0x9df2ff, 0.18);
-    for (let y = 220; y < 356; y += 8) g.lineBetween(1006, y, 1110, y);
-
-    g.lineStyle(1, 0x25506b, 0.9);
-    g.lineBetween(96, 214, 1184, 214);
-    g.lineBetween(96, 380, 1184, 380);
+    // Top rule with the entry line, and a quiet corner label.
+    g.lineStyle(1, HUD.accent, 0.3);
+    g.lineBetween(96, 58, 1184, 58);
+    g.lineStyle(1, HUD.accent, 0.12);
+    g.lineBetween(96, 662, 1184, 662);
   }
 
-  private drawText(): void {
-    this.add
-      .text(96, 66, 'DEEP SPACE  ·  HOLOGRAM PUZZLE STORY  ·  E FOR EVERYONE', {
-        fontFamily: MONO,
-        fontSize: '12px',
-        color: '#4f7f9c',
-      })
+  private drawMoon(g: Phaser.GameObjects.Graphics, cx: number, cy: number, r: number): void {
+    g.fillStyle(SPACE.atmosphere, 0.14);
+    g.fillCircle(cx, cy, r + 3);
+    g.fillStyle(0xd9d4e6, 1);
+    g.fillCircle(cx, cy, r);
+    // Terminator: the right side falls into shade, so the moon has one direction of light.
+    g.fillStyle(0x9e97b8, 1);
+    g.fillCircle(cx + 6, cy, r - 2);
+    g.fillStyle(0x8c85a8, 1);
+    g.fillCircle(cx - 8, cy + 7, 5);
+    g.fillCircle(cx + 1, cy - 9, 3);
+    g.fillCircle(cx + 4, cy + 14, 4);
+    g.fillStyle(0xe8e4f4, 1);
+    g.fillCircle(cx - 12, cy - 6, 3);
+  }
+
+  private drawTitle(): void {
+    label(this, 96, 40, 'DEEP SPACE   ·   HOLOGRAM PUZZLE STORY   ·   E FOR EVERYONE', {
+      size: 12,
+      color: HUD.faint,
+      spacing: 4,
+    }).setDepth(2);
+    label(this, 1184, 40, '2027 TSA   VIDEO GAME DESIGN', {
+      size: 12,
+      color: HUD.faint,
+      spacing: 4,
+    })
+      .setOrigin(1, 0)
       .setDepth(2);
 
-    this.add
-      .text(96, 104, 'HOLO DECK', { fontFamily: MONO, fontSize: '56px', color: '#d8f7ff' })
+    // Chunky title: a dark bevel under a bright face, both on the pixel grid.
+    const titleStyle = { size: 62, spacing: 14 } as const;
+    label(this, 646, 92, 'HOLO DECK', { ...titleStyle, color: 0x0d1a33 })
+      .setOrigin(0.5, 0)
       .setDepth(2);
-    this.add
-      .text(96, 182, 'one body, one camera, and the copies you leave behind', {
-        fontFamily: MONO,
-        fontSize: '15px',
-        color: '#6fe3ff',
-      })
+    const face = label(this, 640, 86, 'HOLO DECK', { ...titleStyle, color: HUD.ink }).setOrigin(0.5, 0).setDepth(3);
+    face.setShadow(2, 3, '#122a4a', 0, false, true);
+    const glint = this.add.graphics().setDepth(4);
+    glint.fillStyle(HUD.accent, 0.85);
+    glint.fillRect(412, 218, 96, 2);
+    glint.fillStyle(HUD.accent, 0.35);
+    glint.fillRect(516, 218, 352, 2);
+
+    label(this, 640, 236, 'one body, one camera, and the copies you leave behind', {
+      size: 15,
+      color: HUD.accent,
+      spacing: 2,
+    })
+      .setOrigin(0.5, 0)
       .setDepth(2);
 
     const premise = [
@@ -167,62 +161,107 @@ export class TitleScene extends Phaser.Scene {
       'In the dunes lies an Earth ship. Its crew went quiet forty years ago.',
       'You have a camera that records you, and plays you back.',
     ];
-    this.add
-      .text(96, 236, premise.join('\n'), {
-        fontFamily: MONO,
-        fontSize: '15px',
-        color: '#bfe9ff',
-        lineSpacing: 10,
-      })
+    label(this, 640, 268, premise.join('\n'), {
+      size: 14,
+      color: HUD.dim,
+      align: 'center',
+      lineSpacing: 9,
+      spacing: 1,
+    })
+      .setOrigin(0.5, 0)
       .setDepth(2);
 
-    this.add
-      .text(96, 320, 'A recording repeats. You do not.', {
-        fontFamily: MONO,
-        fontSize: '15px',
-        color: '#8ff2c8',
-      })
-      .setDepth(2);
-
-    this.add
-      .text(640, 690, 'PHASER 3  ·  THREE LEVELS  ·  TEN PUZZLES  ·  TWO ENDINGS  ·  NO COMBAT', {
-        fontFamily: MONO,
-        fontSize: '11px',
-        color: '#3f657e',
-      })
-      .setOrigin(0.5, 0.5)
+    label(this, 640, 344, 'A recording repeats.  You do not.', {
+      size: 16,
+      color: HUD.mint,
+      spacing: 3,
+    })
+      .setOrigin(0.5, 0)
       .setDepth(2);
   }
 
-  private drawControls(): void {
-    this.add
-      .text(96, 406, 'CONTROLS', { fontFamily: MONO, fontSize: '12px', color: '#4f7f9c' })
+  private drawActions(save: SaveData | null, loaded: ReturnType<typeof readSave>): void {
+    const g = this.add.graphics().setDepth(1);
+    panel(g, 356, 388, 568, 158, { fillAlpha: 0.97 });
+
+    const level = save ? levelById(save.levelId) : null;
+    heading(this, 380, 404, save ? 'saved run' : 'no saved run', {
+      color: save ? HUD.mint : HUD.faint,
+      size: 11,
+      spacing: 5,
+    }).setDepth(2);
+
+    brightBar(g, 380, 430, 520, 46);
+    label(this, 640, 453, save ? '[E]   continue' : '[E]  or  [ENTER]     begin', {
+      size: 18,
+      color: HUD.panel,
+      spacing: 4,
+      align: 'center',
+    })
+      .setOrigin(0.5, 0.5)
+      .setDepth(3);
+
+    // The plain facts under the bar: where a run resumes, or how saving works.
+    let note = 'the first room teaches the whole mechanic';
+    let noteColor: number = HUD.faint;
+    if (save) {
+      note = `continue   level ${level?.number ?? 1} · ${(level?.name ?? 'deck').toUpperCase()}`;
+      noteColor = HUD.ink;
+    } else if (loaded.status === 'unreadable') {
+      // A save we cannot read is dropped, and the screen says so plainly.
+      clearSave();
+      note = `${loaded.reason} A new run starts now.`;
+      noteColor = HUD.danger;
+    }
+    label(this, 640, 492, note, { size: 13, color: noteColor, spacing: 2, align: 'center' })
+      .setOrigin(0.5, 0)
       .setDepth(2);
+
+    label(this, 640, 516, save ? '[N]   new run' : 'progress saves when you enter a room', {
+      size: 12,
+      color: HUD.dim,
+      spacing: 3,
+      align: 'center',
+    })
+      .setOrigin(0.5, 0)
+      .setDepth(2);
+
+    const go = label(this, 640, 556, save ? 'a new run clears the saved game' : '', {
+      size: 11,
+      color: HUD.faint,
+      spacing: 2,
+      align: 'center',
+    })
+      .setOrigin(0.5, 0)
+      .setDepth(2);
+    if (go.text) this.tweens.add({ targets: go, alpha: 0.45, duration: 1600, yoyo: true, repeat: -1 });
+  }
+
+  private drawControls(): void {
+    // The controls sit on the planet, so they get their own dark plate to stay legible.
+    panel(this.add.graphics().setDepth(1), 96, 552, 1088, 96, { fillAlpha: 0.92, ticks: false });
+
+    heading(this, 116, 562, 'controls  ·  esc pauses, then q returns here', {
+      size: 10,
+      color: HUD.faint,
+      spacing: 4,
+    }).setDepth(2);
 
     const half = Math.ceil(CONTROL_HINTS.length / 2);
     CONTROL_HINTS.forEach((hint, index) => {
       const column = index < half ? 0 : 1;
       const row = column === 0 ? index : index - half;
-      const x = 96 + column * 520;
-      const y = 436 + row * 26;
-      this.add
-        .text(x, y, hint.keys.padEnd(16, ' '), {
-          fontFamily: MONO,
-          fontSize: '13px',
-          color: '#bfe9ff',
-        })
-        .setDepth(2);
-      this.add
-        .text(x + 170, y, hint.text, { fontFamily: MONO, fontSize: '13px', color: '#6f93ab' })
-        .setDepth(2);
+      const x = 116 + column * 540;
+      const y = 586 + row * 17;
+      label(this, x, y, hint.keys, { size: 12, color: HUD.ink, spacing: 2 }).setDepth(2);
+      label(this, x + 156, y, hint.text, { size: 12, color: HUD.dim, spacing: 1 }).setDepth(2);
     });
 
-    this.add
-      .text(96, 546, 'ESC pauses. From the pause screen, Q returns here.', {
-        fontFamily: MONO,
-        fontSize: '12px',
-        color: '#4f7f9c',
-      })
-      .setDepth(2);
+    // Footer sits on open space, left of the planet, so it never fights the art.
+    label(this, 96, 656, 'V0.1.0   ·   THREE LEVELS   ·   TEN PUZZLES   ·   TWO ENDINGS   ·   NO COMBAT', {
+      size: 10,
+      color: HUD.faint,
+      spacing: 3,
+    }).setDepth(2);
   }
 }

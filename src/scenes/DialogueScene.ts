@@ -4,13 +4,14 @@
  * Does not own: what a choice does. That is all in sim.ts and the level data.
  *
  * The level is paused while this scene is open, so nothing moves underneath.
+ * Look: one hairline panel, the speaker in small caps, choices as numbered lines.
  */
 
 import Phaser from 'phaser';
+import { HUD } from '../art/palette';
+import { FONT, panel } from '../art/ui';
 import { ATTRIBUTE_INFO } from '../core/profile';
 import { session } from '../systems/session';
-
-const MONO = 'monospace';
 
 export class DialogueScene extends Phaser.Scene {
   private nameText!: Phaser.GameObjects.Text;
@@ -24,47 +25,64 @@ export class DialogueScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.add.rectangle(0, 0, 1280, 720, 0x03070d, 0.55).setOrigin(0, 0).setDepth(0);
+    this.add.rectangle(0, 0, 1280, 720, 0x03040a, 0.6).setOrigin(0, 0).setDepth(0);
 
     const g = this.add.graphics().setDepth(1);
-    g.fillStyle(0x081019, 0.96);
-    g.fillRoundedRect(140, 330, 1000, 340, 12);
-    g.lineStyle(1.5, 0x25506b, 1);
-    g.strokeRoundedRect(140, 330, 1000, 340, 12);
-    g.lineStyle(1, 0x25506b, 0.7);
-    g.lineBetween(160, 414, 1120, 414);
+    panel(g, 140, 322, 1000, 356, { fillAlpha: 0.97 });
+    g.lineStyle(1, HUD.accent, 0.22);
+    g.lineBetween(160, 402, 1120, 402);
+    // A tick beside the speaker's name: the panel's only ornament.
+    g.fillStyle(HUD.accent, 0.9);
+    g.fillRect(148, 346, 3, 18);
 
     this.nameText = this.add
-      .text(164, 346, '', { fontFamily: MONO, fontSize: '20px', color: '#bfe9ff' })
+      .text(164, 344, '', {
+        fontFamily: FONT,
+        fontSize: '19px',
+        color: '#eef1ff',
+        letterSpacing: 4,
+      })
       .setDepth(2);
     this.roleText = this.add
-      .text(1116, 352, '', { fontFamily: MONO, fontSize: '12px', color: '#4f7f9c' })
+      .text(1116, 350, '', {
+        fontFamily: FONT,
+        fontSize: '11px',
+        color: '#5b6688',
+        letterSpacing: 4,
+      })
       .setOrigin(1, 0)
       .setDepth(2);
 
     this.bodyText = this.add
-      .text(164, 428, '', {
-        fontFamily: MONO,
+      .text(164, 420, '', {
+        fontFamily: FONT,
         fontSize: '15px',
-        color: '#d8f7ff',
+        color: '#dfe6f7',
         wordWrap: { width: 940 },
-        lineSpacing: 7,
+        lineSpacing: 8,
+        letterSpacing: 1,
       })
       .setDepth(2);
 
     for (let i = 0; i < 8; i++) {
       this.optionTexts.push(
         this.add
-          .text(164, 498 + i * 21, '', { fontFamily: MONO, fontSize: '14px', color: '#8fbfd6' })
+          .text(164, 502 + i * 21, '', {
+            fontFamily: FONT,
+            fontSize: '14px',
+            color: '#8f9bc0',
+            letterSpacing: 1,
+          })
           .setDepth(2),
       );
     }
 
     this.hintText = this.add
-      .text(1116, 648, '1–8 choose    ESC leave', {
-        fontFamily: MONO,
-        fontSize: '11px',
-        color: '#3d5b73',
+      .text(1116, 652, '1–8 choose    ESC leave', {
+        fontFamily: FONT,
+        fontSize: '10px',
+        color: '#3f4a66',
+        letterSpacing: 3,
       })
       .setOrigin(1, 0)
       .setDepth(2);
@@ -103,10 +121,10 @@ export class DialogueScene extends Phaser.Scene {
       if (!line) return;
       if (option.locked) {
         line.setText(`${index + 1}  ${option.label}  —  ${option.reason ?? 'locked'}`);
-        line.setColor('#5d7488');
+        line.setColor('#4d5875');
       } else {
         line.setText(`${index + 1}  ${option.label}`);
-        line.setColor('#bfe9ff');
+        line.setColor('#c3cee6');
       }
       line.setVisible(true);
     });
@@ -119,7 +137,7 @@ export class DialogueScene extends Phaser.Scene {
     if (profile) {
       const rank = profile.ranks.communication;
       const effect = ATTRIBUTE_INFO.communication.ranks[rank - 1] ?? '';
-      this.hintText.setText(`1–8 choose    ESC leave    ·    COM ${rank}/3 · ${effect}`);
+      this.hintText.setText(`1–8 CHOOSE    ESC LEAVE    ·    COM ${rank}/3 · ${effect}`);
     }
   }
 

@@ -1,139 +1,217 @@
 /**
- * actors.ts — the character sprite rect data and the shared drawing routine.
- * Owns: sprite outlines for player and crew at native pixel scale, and the
- * hologram treatment applied to them.
- * Does not own: where an actor stands (the scene decides) or animation frames
- * beyond the two poses the review frames need.
+ * actors.ts — the character sprites and the shared drawing routine.
+ * Owns: the pixel grid for each sprite, its palette, and the hologram treatment.
+ * Does not own: where an actor stands (the scene decides), or movement.
  *
- * Sprite grid: 16 wide by 20 tall native pixels. Every value is a whole pixel.
- * The art-direction document specifies 16x20 for the player and 16x24 for crew.
+ * Sprite grid: 16 wide by 24 tall native pixels, one character per pixel.
+ * The game draws them at scale 2, so a player is 32 x 48 on screen and matches
+ * the 34 x 48 body box. The style frames draw them at scale 1.
+ *
+ * Legend: `.` empty, `#` outline, `L` highlight, `W` suit, `G` shade,
+ * `D` deep shade and boots, `V` visor dark, `T` visor light, `g` glint,
+ * `C` badge or eye light.
+ *
+ * The reference look: a chunky astronaut, near-white suit, dark outline on every
+ * edge, one bright visor, and a single accent colour. Light comes from the upper
+ * right, so the right side of each form is the highlight and the left is shade.
  */
 
 import type Phaser from 'phaser';
 import { HOLOGRAM } from './palette';
 
-type Role = 'o' | 'k' | 's' | 'm' | 'd' | 'v' | 'g' | 'b';
+export const ACTOR_W = 16;
+export const ACTOR_H = 24;
 
-interface Spec {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  c: Role;
-}
-
-/** Player, facing the camera. Warm cream suit so the silhouette reads on all three zones. */
-const PLAYER_FRONT: Spec[] = [
-  { x: 5, y: 0, w: 6, h: 1, c: 'k' }, // helmet crown highlight
-  { x: 4, y: 1, w: 8, h: 2, c: 's' },
-  { x: 3, y: 3, w: 10, h: 4, c: 's' }, // helmet shell
-  { x: 5, y: 4, w: 6, h: 3, c: 'v' }, // visor
-  { x: 6, y: 4, w: 2, h: 1, c: 'g' }, // visor glint
-  { x: 3, y: 7, w: 10, h: 1, c: 'm' }, // helmet rim
-  { x: 4, y: 8, w: 8, h: 1, c: 'd' }, // neck shadow
-  { x: 3, y: 9, w: 10, h: 2, c: 's' }, // shoulders
-  { x: 4, y: 11, w: 8, h: 4, c: 'm' }, // torso
-  { x: 6, y: 12, w: 4, h: 1, c: 's' }, // chest stripe
-  { x: 2, y: 10, w: 2, h: 4, c: 's' }, // left arm
-  { x: 12, y: 10, w: 2, h: 4, c: 's' }, // right arm
-  { x: 2, y: 14, w: 2, h: 2, c: 'm' }, // hands
-  { x: 12, y: 14, w: 2, h: 2, c: 'm' },
-  { x: 1, y: 9, w: 1, h: 6, c: 'd' }, // pack edge
-  { x: 4, y: 15, w: 3, h: 3, c: 'm' }, // legs
-  { x: 9, y: 15, w: 3, h: 3, c: 'm' },
-  { x: 4, y: 18, w: 3, h: 2, c: 'd' }, // boots
-  { x: 9, y: 18, w: 3, h: 2, c: 'd' },
-  { x: 5, y: 11, w: 1, h: 1, c: 'b' }, // chest badge
-];
-
-/** Player, facing right. Narrower body, visor on the leading side. */
-const PLAYER_SIDE: Spec[] = [
-  { x: 5, y: 0, w: 6, h: 1, c: 'k' },
-  { x: 4, y: 1, w: 8, h: 2, c: 's' },
-  { x: 3, y: 3, w: 9, h: 4, c: 's' },
-  { x: 6, y: 4, w: 5, h: 3, c: 'v' },
-  { x: 9, y: 4, w: 2, h: 1, c: 'g' },
-  { x: 3, y: 7, w: 9, h: 1, c: 'm' },
-  { x: 4, y: 8, w: 8, h: 1, c: 'd' },
-  { x: 4, y: 9, w: 8, h: 2, c: 's' },
-  { x: 5, y: 11, w: 7, h: 4, c: 'm' },
-  { x: 6, y: 12, w: 4, h: 1, c: 's' },
-  { x: 2, y: 9, w: 3, h: 5, c: 'd' }, // pack behind
-  { x: 11, y: 10, w: 2, h: 4, c: 's' },
-  { x: 11, y: 14, w: 2, h: 2, c: 'm' },
-  { x: 5, y: 15, w: 3, h: 3, c: 'm' },
-  { x: 9, y: 15, w: 3, h: 3, c: 'm' },
-  { x: 5, y: 18, w: 3, h: 2, c: 'd' },
-  { x: 9, y: 18, w: 3, h: 2, c: 'd' },
-  { x: 6, y: 11, w: 1, h: 1, c: 'b' },
-];
-
-/** Crew member, 16x24. Longer coat and a taller helmet than the player. */
-const CREW_FRONT: Spec[] = [
-  { x: 6, y: 0, w: 4, h: 1, c: 'k' },
-  { x: 4, y: 1, w: 8, h: 2, c: 's' },
-  { x: 3, y: 3, w: 10, h: 5, c: 's' },
-  { x: 5, y: 4, w: 6, h: 3, c: 'v' },
-  { x: 3, y: 8, w: 10, h: 1, c: 'm' },
-  { x: 4, y: 9, w: 8, h: 1, c: 'd' },
-  { x: 3, y: 10, w: 10, h: 2, c: 's' },
-  { x: 4, y: 12, w: 8, h: 7, c: 'm' }, // long coat
-  { x: 6, y: 13, w: 1, h: 6, c: 'd' }, // coat seam
-  { x: 9, y: 13, w: 1, h: 6, c: 'd' },
-  { x: 2, y: 11, w: 2, h: 6, c: 's' },
-  { x: 12, y: 11, w: 2, h: 6, c: 's' },
-  { x: 2, y: 17, w: 2, h: 2, c: 'm' },
-  { x: 12, y: 17, w: 2, h: 2, c: 'm' },
-  { x: 4, y: 19, w: 3, h: 3, c: 'm' },
-  { x: 9, y: 19, w: 3, h: 3, c: 'm' },
-  { x: 4, y: 22, w: 3, h: 2, c: 'd' },
-  { x: 9, y: 22, w: 3, h: 2, c: 'd' },
-  { x: 6, y: 13, w: 2, h: 1, c: 'b' },
-];
-
-const PLAYER_COLORS: Record<string, number> = {
-  o: 0x1b1420,
-  k: 0xf7e6c8,
-  s: 0xe0b184,
-  m: 0xc08050,
-  d: 0x7a4a2a,
-  v: 0x1f3b4a,
-  g: 0x6fe3ff,
-  b: 0xff8a5c,
-};
-
-const CREW_COLORS: Record<string, number> = {
-  o: 0x141018,
-  k: 0xd9cedd,
-  s: 0xb9aec4,
-  m: 0x8e8299,
-  d: 0x5c5268,
-  v: 0x2a3a4a,
-  g: 0x9fe8ff,
-  b: 0x6fd3c7,
-};
-
-export type ActorLook = 'player' | 'crew';
+export type ActorLook = 'player' | 'crew' | 'npc';
 export type ActorDir = 'front' | 'east';
+
+const PLAYER_FRONT = [
+  '...##########...',
+  '..#LLLLLLLLLL#..',
+  '..#LLWWWWWWLL#..',
+  '..#GWWWWWWWWL#..',
+  '..#GVTTTTTTVL#..',
+  '..#GVggTTTTVL#..',
+  '..#GVTTTTTTVL#..',
+  '..#GVVVVVVVVL#..',
+  '..#GGWWWWWWLL#..',
+  '..############..',
+  '.#GWWWWWWWWWWL#.',
+  '.#GWWWWCCWWWWL#.',
+  '.#GWWWWCCWWWWL#.',
+  '.#GWWWWWWWWWWL#.',
+  '.#GWWWWWWWWWWL#.',
+  '.#GDDDDDDDDDDL#.',
+  '.#GWWWWWWWWWWL#.',
+  '...#WWW##WWW#...',
+  '...#WWW##WWW#...',
+  '...#WWW##WWW#...',
+  '...#DDD##DDD#...',
+  '...#DDD##DDD#...',
+  '...#DDD##DDD#...',
+  '....###..###....',
+];
+
+const PLAYER_EAST = [
+  '...##########...',
+  '..#LLLLLLLLLL#..',
+  '..#LLWWWWWWLL#..',
+  '..#GWWWWWWWWL#..',
+  '..#GWWTTTTTTL#..',
+  '..#GWWggTTTTL#..',
+  '..#GWWTTTTTTL#..',
+  '..#GGWWWVVVVL#..',
+  '..#GGGWWWWWLL#..',
+  '..############..',
+  '.##DGWWWWWWWL#..',
+  '.##DGWWWCWWWL#..',
+  '.##DGWWWCWWWL#..',
+  '.##DGWWWWWWWL#..',
+  '.##DGWWWWWWWL#..',
+  '.##DGGDDDDDDL#..',
+  '.##DGWWWWWWWL#..',
+  '...#WWW##WWW#...',
+  '...#WWW##WWW#...',
+  '...#WWW##WWW#...',
+  '...#DDD##DDD#...',
+  '...#DDD##DDD#...',
+  '...#DDD##DDD#...',
+  '....###..###....',
+];
+
+const CREW_FRONT = [
+  '...##########...',
+  '..#LLLLLLLLLL#..',
+  '..#LLWWWWWWLL#..',
+  '..#GWWWWWWWWL#..',
+  '..#GVVVVVVVVL#..',
+  '..#GVggTTTTVL#..',
+  '..#GVTTTTTTVL#..',
+  '..#GVVVVVVVVL#..',
+  '..#GGWWWWWWLL#..',
+  '..############..',
+  '..#GWWWWWWWWL#..',
+  '..#GWWDWWWWWL#..',
+  '..#GWWDDWWWWL#..',
+  '..#GWWDWWWWWL#..',
+  '..#GWWWWWWWWL#..',
+  '..#GDDDDDDDDL#..',
+  '..#GWWWWWWWWL#..',
+  '...#WWW##WWW#...',
+  '...#WWW##WWW#...',
+  '...#WWW##WWW#...',
+  '...#DDD##DDD#...',
+  '...#DDD##DDD#...',
+  '...#DDD##DDD#...',
+  '....###..###....',
+];
+
+const NPC_FRONT = [
+  '..CC........CC..',
+  '...#........#...',
+  '...#........#...',
+  '..############..',
+  '..#GWWWWWWWWL#..',
+  '..#GWCCWWCCWL#..',
+  '..#GWWWWWWWWL#..',
+  '..#GWWWWWWWWL#..',
+  '..#GGWWWWWWLL#..',
+  '..#GWWWWWWWWL#..',
+  '..#GWWWWWWWWL#..',
+  '..#GWCCWWWWWL#..',
+  '..#GWWWWWWWWL#..',
+  '..#GWWWWWWWWL#..',
+  '..#GDDDDDDDDL#..',
+  '..#GWWWWWWWWL#..',
+  '.#GWWWWWWWWWWL#.',
+  '.#GWWWWWWWWWWL#.',
+  '.#DWWWWWWWWWWG#.',
+  '.#DWWWWWWWWWWG#.',
+  '.#DDDDDDDDDDDD#.',
+  '..############..',
+  '..####..####....',
+  '................',
+];
+
+type Roles = Record<string, number>;
+
+const PLAYER_COLORS: Roles = {
+  '#': 0x080a14,
+  L: 0xf4f7ff,
+  W: 0xccd4ea,
+  G: 0x8f9cbb,
+  D: 0x55607d,
+  V: 0x081422,
+  T: 0x45d9ff,
+  g: 0xffffff,
+  C: 0x9e9eff,
+};
+
+const CREW_COLORS: Roles = {
+  '#': 0x080a14,
+  L: 0xf2eeff,
+  W: 0xc4bced,
+  G: 0x8e87bd,
+  D: 0x5b5588,
+  V: 0x0b1024,
+  T: 0x9fe8ff,
+  g: 0xffffff,
+  C: 0x8ff2c8,
+};
+
+/** Town palette: the body takes the person's own colour, shades are derived. */
+function npcColors(tint: number): Roles {
+  const split = (color: number, f: number): number => {
+    const r = Math.min(255, Math.round(((color >> 16) & 0xff) * f));
+    const g = Math.min(255, Math.round(((color >> 8) & 0xff) * f));
+    const b = Math.min(255, Math.round((color & 0xff) * f));
+    return (r << 16) | (g << 8) | b;
+  };
+  return {
+    '#': 0x080a14,
+    L: split(tint, 1.35),
+    W: tint,
+    G: split(tint, 0.72),
+    D: split(tint, 0.52),
+    V: 0x0b1024,
+    T: 0x0b1024,
+    g: 0xffffff,
+    C: 0xffd166,
+  };
+}
 
 export interface ActorOptions {
   look?: ActorLook;
   dir?: ActorDir;
-  /** Draw as a hologram: transparency bands, outline, scanlines, afterimage. */
+  /** Draw as a hologram: cyan tint, transparency, scanlines, afterimage. */
   holo?: boolean;
   /** 0 or 1, for a two-pose walk. */
   step?: number;
+  /** Native pixel to screen pixel. Default 1. The game uses 2. */
+  scale?: number;
+  /** NPC body colour. Ignored for the player and the crew. */
+  tint?: number;
+  /** Mirror the sprite, for a body facing left. */
+  flip?: boolean;
+  /** Multiplies every alpha, so a hologram can pulse. */
+  alpha?: number;
 }
 
-function specFor(options: ActorOptions): Spec[] {
+function rowsFor(options: ActorOptions): string[] {
   if (options.look === 'crew') return CREW_FRONT;
-  return options.dir === 'east' ? PLAYER_SIDE : PLAYER_FRONT;
+  if (options.look === 'npc') return NPC_FRONT;
+  return options.dir === 'east' ? PLAYER_EAST : PLAYER_FRONT;
+}
+
+function colorsFor(options: ActorOptions): Roles {
+  if (options.look === 'crew') return CREW_COLORS;
+  if (options.look === 'npc') return npcColors(options.tint ?? 0x8fb0c2);
+  return PLAYER_COLORS;
 }
 
 /**
- * Draws an actor at native pixel scale.
- * The hologram pass is deliberately restrained: one outline, three alpha levels,
- * a scanline every three rows, and a single afterimage offset. No blur, no bloom.
+ * Draws one actor. The body bobs one native pixel on the second walk pose, above
+ * the waist only, so the feet stay on the ground.
  */
 export function drawActor(
   g: Phaser.GameObjects.Graphics,
@@ -141,55 +219,97 @@ export function drawActor(
   y: number,
   options: ActorOptions = {},
 ): void {
-  const spec = specFor(options);
-  const bob = options.step === 1 ? 1 : 0;
+  const rows = rowsFor(options);
+  const scale = options.scale ?? 1;
   const ox = Math.round(x);
-  const oy = Math.round(y) + bob;
+  const oy = Math.round(y);
+  const colors = colorsFor(options);
+  const legRow = 17;
 
-  if (!options.holo) {
-    const colors = options.look === 'crew' ? CREW_COLORS : PLAYER_COLORS;
-    g.fillStyle(0x000000, 0.28);
-    g.fillEllipse(ox + 8, oy + 20, 12, 4);
-    for (const rect of spec) {
-      g.fillStyle(colors[rect.c] ?? 0xff00ff, 1);
-      g.fillRect(ox + rect.x, oy + rect.y, rect.w, rect.h);
-    }
+  if (options.holo) {
+    drawHologram(g, ox, oy, rows, scale, legRow, options);
     return;
   }
 
-  // Afterimage: one ghost of the pose, behind and to the side.
-  g.fillStyle(HOLOGRAM.afterimage, 0.14);
-  for (const rect of spec) g.fillRect(ox + rect.x - 3, oy + rect.y, rect.w, rect.h);
+  // Contact shadow: one flat band, offset down-left, never soft.
+  g.fillStyle(0x000000, 0.34);
+  g.fillEllipse(ox + 8 * scale, oy + 23 * scale, 14 * scale, 4 * scale);
 
-  // Body: three transparency bands, so the ghost reads as light, not as a solid body.
-  for (const rect of spec) {
-    const centre = rect.x >= 5 && rect.x <= 10;
-    const isVisor = rect.c === 'v' || rect.c === 'g';
-    g.fillStyle(isVisor ? HOLOGRAM.core : HOLOGRAM.body, centre ? 0.42 : 0.26);
-    g.fillRect(ox + rect.x, oy + rect.y, rect.w, rect.h);
+  const bob = options.step === 1 ? 1 : 0;
+  for (let row = 0; row < rows.length; row++) {
+    const line = rows[row];
+    const dy = (row < legRow ? row - bob : row) * scale;
+    for (let col = 0; col < line.length; col++) {
+      const key = line[col];
+      if (!key || key === '.') continue;
+      const cx = options.flip ? ACTOR_W - 1 - col : col;
+      g.fillStyle(colors[key] ?? 0xff00ff, 1);
+      g.fillRect(ox + cx * scale, oy + dy, scale, scale);
+    }
   }
+}
 
-  // Luminous rim: one pixel around the silhouette blocks only.
-  g.lineStyle(1, HOLOGRAM.rim, 0.6);
-  for (const rect of spec) {
-    if (rect.w >= 6 || rect.h >= 4) {
-      g.strokeRect(ox + rect.x - 0.5, oy + rect.y - 0.5, rect.w + 1, rect.h + 1);
+/**
+ * The hologram pass. Restrained on purpose: one afterimage, three alpha levels,
+ * a scanline every three rows, a bright rim, and one shifted slice. No blur.
+ */
+function drawHologram(
+  g: Phaser.GameObjects.Graphics,
+  ox: number,
+  oy: number,
+  rows: string[],
+  scale: number,
+  legRow: number,
+  options: ActorOptions,
+): void {
+  const flip = options.flip === true;
+  const mul = options.alpha ?? 1;
+  const solid = (row: number, col: number): boolean =>
+    rows[row]?.[col] !== undefined && rows[row][col] !== '.';
+  const px = (col: number): number => ox + (flip ? ACTOR_W - 1 - col : col) * scale;
+
+  // Afterimage: the same pose, two native pixels to the left.
+  g.fillStyle(HOLOGRAM.afterimage, 0.16 * mul);
+  for (let row = 0; row < rows.length; row++) {
+    for (let col = 0; col < rows[row].length; col++) {
+      if (solid(row, col)) g.fillRect(px(col) - 2 * scale, oy + row * scale, scale, scale);
     }
   }
 
-  // Brighter inner core: a thin bright edge where the volume is dense.
-  g.fillStyle(HOLOGRAM.core, 0.5);
-  g.fillRect(ox + 6, oy + 12, 1, 8);
+  for (let row = 0; row < rows.length; row++) {
+    const line = rows[row];
+    let first = -1;
+    let last = -1;
+    for (let col = 0; col < line.length; col++) {
+      const key = line[col];
+      if (!key || key === '.') continue;
+      if (first < 0) first = col;
+      last = col;
+      const visor = key === 'V' || key === 'T' || key === 'g';
+      const outline = key === '#' || key === 'D';
+      const alpha = (visor ? 0.85 : outline ? 0.24 : 0.4) * mul;
+      g.fillStyle(visor ? HOLOGRAM.core : HOLOGRAM.body, alpha);
+      g.fillRect(px(col), oy + row * scale, scale, scale);
+    }
+    // Rim: the outer pixel of each row is brighter, so the shape reads as light.
+    if (first >= 0) {
+      g.fillStyle(HOLOGRAM.mid, 0.8 * mul);
+      g.fillRect(px(flip ? last : first), oy + row * scale, scale, scale);
+      g.fillRect(px(flip ? first : last), oy + row * scale, scale, scale);
+    }
+    if (row % 3 === 0) {
+      g.fillStyle(HOLOGRAM.mid, 0.14 * mul);
+      g.fillRect(ox, oy + row * scale, ACTOR_W * scale, Math.max(1, scale / 2));
+    }
+  }
 
-  // Scanlines every third row, low alpha, no glow.
-  g.fillStyle(HOLOGRAM.mid, 0.12);
-  for (let row = 0; row < 21; row += 3) g.fillRect(ox + 2, oy + row, 12, 1);
+  // One displaced slice at the waist, the only distortion.
+  g.fillStyle(HOLOGRAM.glitch, 0.35 * mul);
+  g.fillRect(ox + 2 * scale, oy + (legRow - 3) * scale, 12 * scale, Math.max(1, scale / 2));
 
-  // One horizontal slice displacement: the only distortion, and it is small.
-  g.fillStyle(HOLOGRAM.glitch, 0.28);
-  g.fillRect(ox + 5, oy + 12, 9, 1);
-
-  // Base light pool.
-  g.fillStyle(HOLOGRAM.mid, 0.12);
-  g.fillEllipse(ox + 8, oy + 21, 14, 4);
+  // Base light pool: the one soft edge in the whole drawing.
+  g.fillStyle(HOLOGRAM.mid, 0.1 * mul);
+  g.fillEllipse(ox + 8 * scale, oy + 23 * scale, 15 * scale, 4 * scale);
+  g.fillStyle(HOLOGRAM.mid, 0.14 * mul);
+  g.fillEllipse(ox + 8 * scale, oy + 23 * scale, 7 * scale, 2 * scale);
 }

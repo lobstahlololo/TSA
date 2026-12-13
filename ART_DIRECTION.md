@@ -1,7 +1,7 @@
 # ART_DIRECTION.md
 
 > **Status: PROPOSAL for team review.**
-> Two gaps to state plainly. First, **no sketches or approved visual references are in this repository**, so nothing here has been checked against them. Second, the three review frames are **drawn shapes, not painted sprite art**: they prove palette, scale, composition, and the hologram treatment. They are not finished assets.
+> One reference is now in use: **`nichenaut.app`**, named by the team. It sets the space backdrop, the interface language (deep navy, one cyan hairline, square panels, wide letter spacing), and the sprite density. Only palette, panel shape, and pixel scale were taken from it; no art, layout, or code was copied. The three review frames remain **drawn shapes, not painted sprite art**: they prove palette, scale, composition, and the hologram treatment. They are not finished assets.
 >
 > The game currently draws itself in code with no art files at all (`ASSET_CREDITS.md`).
 
@@ -39,8 +39,9 @@ That contrast is the whole visual thesis. If a player can tell which half of the
 | Filtering | nearest neighbour | `pixelArt: true`, antialias off |
 | Tile size | 16 × 16 | All level geometry snaps to this grid |
 | Room size | 20 × 11.25 tiles | Camera shows one room per puzzle |
-| Player sprite | 16 × 20 | Centre of mass on the lower third |
-| Crew sprite | 16 × 24 | Taller than the player on purpose |
+| Player sprite | 16 × 24, drawn at 2× = 32 × 48 | Fills the 34 × 48 body box |
+| Crew sprite | 16 × 24, drawn at 2× | Lavender suit, coat seam, cyan visor |
+| Town person | 16 × 24, drawn at 2× | Antennae, eye lights, robe hem, own body colour |
 | Small prop | 16 × 16 | |
 | Large prop | 32 × 32 | Maximum 32 × 48 for set pieces |
 | Door (vertical) | 16 × 48 | Frame + 6 animation frames |
@@ -48,6 +49,8 @@ That contrast is the whole visual thesis. If a player can tell which half of the
 | Walk speed | 190 px/s → 3.2 px per tick | Animation must match this, not the other way around |
 
 **No half pixels.** Grey-box coordinates do not snap today; the art pass must round every sprite position and let the camera round pixels.
+
+The game itself draws at 1280 × 720 and uses the same grid at 2×: one sprite pixel is two screen pixels. The 320 × 180 at 4× rule applies to the review frames and to any future tile atlas.
 
 ## 3. Perspective and light
 
@@ -60,23 +63,25 @@ That contrast is the whole visual thesis. If a player can tell which half of the
 
 Hex values live in `src/art/palette.ts` and are the single source of truth. Do not introduce a colour that is not in this table.
 
+**The interface reference (`nichenaut.app`) sets the shared values:** deep navy space, one cyan accent, lavender as the second accent, near-white ink, and square panels with a hairline edge. The zones keep their own hues under that system: the planet is violet and coral, the town is ochre and terracotta, the ship is graphite. No asset was copied from the reference. Palette, pixel density, and panel shape were taken from it.
+
 ### 4.1 Planet surface — dawn, alive, unfamiliar
 
 | Role | Hex | Notes |
 | --- | --- | --- |
-| outline | `#1A1226` | Never pure black |
-| sky deep | `#2A1B4A` | Top band |
-| sky mid | `#452A63` | |
-| sky rose | `#8A4A6E` | |
-| sky coral | `#D9786B` | Horizon band |
-| moon / star | `#F2D9C4` / `#F2E4FF` | Key light lives here |
-| ridge far / near | `#4E3465` / `#3B2A57` | Far is lighter |
-| moss dark / mid / light | `#24564A` / `#32705C` / `#4A9775` | Three bands only |
-| flora deep / mid / light | `#A34A52` / `#E8735E` / `#F2A07A` | Coral reds, never orange-red |
+| outline | `#141024` | Never pure black |
+| sky deep | `#1E1436` | Top band |
+| sky mid | `#35204F` | |
+| sky rose | `#6E3A63` | |
+| sky coral | `#D1706A` | Horizon band |
+| moon / star | `#E9DCD6` / `#EEF1FF` | Key light lives here |
+| ridge far / near | `#33265A` / `#452F63` | Far is lighter |
+| moss dark / mid / light | `#1F4A44` / `#2B6355` / `#42907A` | Three bands only |
+| flora deep / mid / light | `#9A4358` / `#E0705F` / `#F2A07A` | Coral reds, never orange-red |
 | spore / spore light | `#6FD3C7` / `#A8F0E4` | The planet's own "glow", teal not cyan |
-| stone / stone light | `#6B5B7A` / `#8D7C9C` | Violet stone, not grey |
-| sand / sand light | `#C0A47F` / `#DCC6A4` | Paths and blown dust |
-| pod metal / shade | `#B9A98F` / `#7A6A56` | Human wreckage, warm metal |
+| stone / stone light | `#5F5276` / `#83749A` | Violet stone, not grey |
+| sand / sand light | `#B59A7C` / `#D8C2A4` | Paths and blown dust |
+| pod metal / shade | `#B9A98F` / `#6F6052` | Human wreckage, warm metal |
 | rim light | `#FFD9A8` | 1 px on the moon-facing edge |
 
 **Rule:** no earth-green foliage. Greens are pushed toward teal. Red is pushed toward coral.
@@ -85,18 +90,19 @@ Hex values live in `src/art/palette.ts` and are the single source of truth. Do n
 
 | Role | Hex | Notes |
 | --- | --- | --- |
-| outline | `#1C1220` | |
-| sky deep / mid / rose | `#35204C` / `#6B3A58` / `#9C5A55` | Dusk |
+| outline | `#161020` | |
+| sky deep / mid / rose | `#241638` / `#4E2A4E` / `#8C504F` | Dusk |
 | wall / light / shadow | `#C9995A` / `#E3BC86` / `#8A6236` | Ochre plaster |
-| roof / light / dark | `#B4543C` / `#D97A52` / `#7E3728` | Terracotta tile |
-| tile seam | `#6A2C22` | |
-| street / cobble / cobble light | `#4A3A42` / `#5E4A52` / `#6D5660` | Low contrast on purpose |
-| shadow | `#2A1B30` | |
+| roof / light / dark | `#B4543C` / `#D97A52` / `#6F3226` | Terracotta tile |
+| tile seam | `#5C2620` | |
+| street / cobble / cobble light | `#332C3C` / `#473A4E` / `#584758` | Low contrast on purpose |
+| shadow | `#1C1226` | |
 | window / window dim | `#FFC66B` / `#C98A3E` | The only warm light |
-| frame | `#3A2A24` | |
+| frame | `#33241F` | |
 | cloth / cloth light | `#2E6F6B` / `#4E9C92` | Teal accents tie the zones together |
 | plant / dark | `#5A8F72` / `#3D6A56` | |
 | lantern / glow | `#FFD98A` / `#FF9D4A` | |
+| stone | `#8D7C8A` | |
 
 **Rule:** cyan is forbidden here, at any alpha. This zone has no human recording technology.
 
@@ -104,17 +110,17 @@ Hex values live in `src/art/palette.ts` and are the single source of truth. Do n
 
 | Role | Hex | Notes |
 | --- | --- | --- |
-| outline | `#080C12` | |
-| wall dark / wall / light | `#151D28` / `#1F2836` / `#2A3646` | Graphite blue, never neutral grey |
-| panel edge / rivet | `#3D4F63` / `#50647A` | Structure reads through edges |
-| grate / grate light | `#101821` / `#1C2734` | |
-| floor / light / walkway | `#161F2A` / `#222D3A` / `#27333F` | |
-| pipe / pipe light | `#33445A` / `#47607D` | |
+| outline | `#05070F` | |
+| wall dark / wall / light | `#0B1220` / `#131C2E` / `#1B2740` | Graphite navy, never neutral grey |
+| panel edge / rivet | `#2C3D5C` / `#415C7A` | Structure reads through edges |
+| grate / grate light | `#080D18` / `#121B2C` | |
+| floor / light / walkway | `#0C1322` / `#151F33` / `#18243A` | |
+| pipe / pipe light | `#27374F` / `#3B5170` | |
 | lamp | `#C9ECFF` | One cone |
-| signal | `#4BE0FF` | Screens, emitters, hologram family |
-| signal dim | `#1D8AA8` | |
+| signal | `#7FE3FF` | Screens, emitters, hologram family |
+| signal dim | `#2B7B9B` | |
 | emergency | `#FF8A5C` | Exactly one per room, at most |
-| scuff / dust | `#5C6F80` / `#D8ECFF` | |
+| scuff / dust | `#4A5D76` / `#D8ECFF` | |
 
 **Rule:** the ship is the only cold zone, and the only place cyan is native.
 
@@ -122,38 +128,74 @@ Hex values live in `src/art/palette.ts` and are the single source of truth. Do n
 
 | Role | Hex |
 | --- | --- |
-| core (visor, glint) | `#D6F8FF` |
-| body | `#8CEAFF` |
-| mid | `#4BE0FF` |
-| rim | `#24C8F0` |
-| deep | `#1686B4` |
-| glitch slice | `#BFF4FF` |
+| core (visor, glint) | `#E6FBFF` |
+| body | `#A8F0FF` |
+| mid | `#7FE3FF` |
+| rim | `#4CC9F0` |
+| deep | `#1E7FA8` |
+| afterimage | `#7FE3FF` |
+| glitch slice | `#CFF7FF` |
 
 ### 4.5 Actors
 
+Each sprite is a 16 x 24 grid of roles: `#` outline, `L` highlight, `W` suit, `G` shade, `D` deep shade and boots, `V` visor rim, `T` visor light, `g` glint, `C` badge or eye light.
+
 | Role | Player | Crew |
 | --- | --- | --- |
-| outline | `#1B1420` | `#141018` |
-| highlight | `#F7E6C8` | `#D9CEDD` |
-| suit | `#E0B184` | `#B9AEC4` |
-| mid | `#C08050` | `#8E8299` |
-| dark | `#7A4A2A` | `#5C5268` |
-| visor | `#1F3B4A` | `#2A3A4A` |
-| glint | `#6FE3FF` | `#9FE8FF` |
-| badge | `#FF8A5C` | `#6FD3C7` |
+| outline `#` | `#080A14` | `#080A14` |
+| highlight `L` | `#F4F7FF` | `#F2EEFF` |
+| suit `W` | `#CCD4EA` | `#C4BCED` |
+| shade `G` | `#8F9CBB` | `#8E87BD` |
+| deep shade / boots `D` | `#55607D` | `#5B5588` |
+| visor rim `V` | `#081422` | `#0B1024` |
+| visor light `T` | `#45D9FF` | `#9FE8FF` |
+| glint `g` | `#FFFFFF` | `#FFFFFF` |
+| badge `C` | `#9E9EFF` | `#8FF2C8` |
 
-**Why the player is cream and orange:** it is the only warm, high-value silhouette in all three zones. In the violet planet it separates by hue, in the ochre town by value, and in the graphite ship by both. That is deliberate, and it must survive the art pass.
+**Town people** take their own body colour from the level file. The shade, deep shade, and highlight are derived from it by a fixed multiplier, so one sprite stays consistent in any colour. Eye light is `#FFD166`.
+
+**Why the player is near-white:** it is the brightest silhouette in the whole game. Holograms are cyan, so a player reads as solid at a glance without a health bar or a marker.
 
 ### 4.6 Interface
 
-`#E7F4FA` ink · `#8FB0C2` dim · `#4A657A` faint · `#4BE0FF` accent · `#FFC66B` warn · `#FF6B78` record only · `#060C12` panel.
+| Role | Hex | Notes |
+| --- | --- | --- |
+| ink | `#EEF1FF` | Body text and headings |
+| dim | `#8F9BC0` | Supporting lines |
+| faint | `#5B6688` | Labels, rules, footers |
+| accent | `#7FE3FF` | One hairline per panel, and the primary bar |
+| accent soft | `#2B6D86` | Low-emphasis edges |
+| lavender | `#9E9EFF` | Second accent, sparingly |
+| mint | `#8FF2C8` | Success and done states |
+| warn | `#FFD166` | Held sequences, endings |
+| danger | `#FF6B78` | Recording only |
+| panel | `#080B16` | Panel fill |
+| panel raised | `#11172A` | Bar tracks |
+| link | `#9FE8FF` | Notices |
+| action | `#8EF0FF` | The filled primary button |
+
+Panels are square. They carry one 1 px edge, one inset hairline at 40 % of that edge, and four short corner ticks. No rounded corners, no shadow, no gradient.
+
+### 4.7 Deep space
+
+| Role | Hex | Notes |
+| --- | --- | --- |
+| void / void deep | `#05060F` / `#03040A` | Behind the deck and on the title |
+| star | `#EEF1FF` | 1 px, a few 2 px, a few lavender |
+| planet | `#141C34` | The pixel planet on the title and the ending |
+| land / land light | `#234A4A` / `#356A5C` | Sparse blocks, never confetti |
+| cloud | `#9FB6D6` | Few, at 30 % alpha |
+| atmosphere | `#7FE3FF` | One bright line on the lit edge |
+| lights | `#FFC46B` | City lights, night side only |
 
 ## 5. Character design
 
-- **Player.** 16 × 20, helmet and backpack silhouette, cream suit, dark teal visor with a 2 px glint. Three value steps on the suit. Read at 4× from across a room.
-- **Crew (holograms only).** 16 × 24, long coat, taller helmet, desaturated lavender suit. They never appear solid, so their suit palette is chosen to sit inside the hologram treatment.
-- **NPCs (to design).** 16 × 24, four frames of idle. Silhouettes must differ from the player by outline shape first, colour second.
-- **Rule:** no character is more than 5 colours plus outline. Faces are not drawn. Pose and visor carry emotion.
+Sprites are authored as string grids in `src/art/actors.ts`: 16 characters wide, 24 rows tall, one character per pixel. A role letter picks a colour, so a sprite can be recoloured without redrawing it.
+
+- **Player.** 16 × 24. Round helmet, bright cyan visor three pixels tall with a 2 px glint, near-white suit, lavender badge, wide shoulders, dark boots. Light from the upper right: the right column is the highlight, the left column is shade.
+- **Crew (holograms only).** 16 × 24, same grid, lavender suit and a darker coat seam, so they read as crew and never as the player.
+- **Town people.** 16 × 24. Two antennae with lit knobs, two eye lights, a robe that widens to the hem. The body colour comes from the level file, so each person has their own colour and one silhouette.
+- **Rule:** every edge is a 1 px dark outline, so a sprite reads on any floor. No character is more than 5 colours plus outline. Faces are not drawn. Pose and visor carry emotion.
 
 ## 6. Animation specification
 
@@ -275,7 +317,8 @@ Atlases: `atlas_<zone>.png` with `atlas_<zone>.json`, packed at 2048² with a 2 
 
 ## 13. Source and AI disclosure
 
-- No external art, audio, or font assets exist yet. The three review frames were **authored as code by an AI assistant** (`StyleFrameScene.ts`, `actors.ts`, `palette.ts`) and logged in `AI_USAGE_LOG.md`.
+- No external art, audio, or font assets exist yet. The review frames, the sprites, and the interface were **authored as code by an AI assistant** (`StyleFrameScene.ts`, `actors.ts`, `ui.ts`, `palette.ts`) and logged in `AI_USAGE_LOG.md`.
+- **`nichenaut.app` is a style reference only.** Its screenshot was reviewed for palette, panel shape, and pixel density. No image, layout, font file, or code was copied from it, and nothing from it ships in this game.
 - No image-generation model was used. The brief asks for art that does not look AI-generated; a generator cannot hold a 16 px grid or a locked palette, so painting and code-drawn review frames are the right tool. If the team decides to use generated concept art, it must be logged in `AI_USAGE_LOG.md` and listed in `ASSET_CREDITS.md` as a source, never as final art.
 - **Team sketches and references are still missing.** Send them and this document gets checked against them, one palette and one silhouette at a time.
 

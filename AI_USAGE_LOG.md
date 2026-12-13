@@ -321,3 +321,67 @@ storage to refuse a write. No human playtest of a real quit-and-return session.
 line reads clearly._
 
 **Kept:** _pending._
+
+### 2026-12-13 — Buffy (Freebuff) — Session 10: the interface and sprite pass
+
+**Asked:** "can you make the sprites and aesthetic look like nichenaut.app". No further detail.
+
+**Reference:** the site screenshot was captured in Chrome (`qa/ref/`) and read for palette,
+panel shape, typography, and pixel density. Nothing was copied from it: no image, layout,
+font file, or code. Palette values, panel ratios, and the 16 x 24 sprite grid were rebuilt
+by hand in this codebase.
+
+**Produced (source):**
+- `src/art/ui.ts` — new. One text style, `panel()` (square fill, 1 px edge, inset hairline,
+  corner ticks), `brightBar()` for the primary action, `starfield()`, and `planetArc()`
+  with stepped bands, atmosphere line, and night-side city lights.
+- `src/art/palette.ts` — retuned. `HUD` and new `SPACE` carry the reference values; the zone
+  palettes keep their hues but darker outlines and cooler shadows.
+- `src/art/actors.ts` — rewritten. Sprites are 16 x 24 string grids: player, player facing
+  east, crew, town person. New options: `scale`, `flip`, `alpha`, `tint`. The hologram pass
+  now draws the same grid in cyan with an afterimage, a bright rim, and scanlines.
+- `src/scenes/LevelScene.ts` — uses the sprites at 2x; the deck is redrawn as navy plates
+  with corner ticks, lit wall tops, hazard door seams, and square machines.
+- `src/scenes/TitleScene.ts` — star field, pixel planet, chunky beveled title, a filled
+  primary bar, and a controls plate so the text stays readable over the planet.
+- `src/scenes/UIScene.ts`, `PauseScene.ts`, `DialogueScene.ts`, `CharacterScene.ts`,
+  `EndingScene.ts` — square hairline panels and wide letter spacing on one shared palette.
+- `ART_DIRECTION.md` §2, §4, §5, §13 — sizes, all palette tables, sprite roles, and the
+  reference disclosure rewritten to match the code.
+
+**Design decisions, made on purpose:**
+1. **One panel shape everywhere.** Square, one hairline, one inset line, four corner ticks.
+   Rounded cards were the strongest thing separating the old look from the reference.
+2. **Sprites as data, not draw calls.** A 16 x 24 grid of role letters can be read in a diff
+   and recoloured without a new drawing routine. Rows were width-checked before the build.
+3. **Kept the zone hues.** The planet stays violet and coral, the town ochre. Only the
+   interface, the space backdrop, and the sprites moved to the new language.
+4. **Light from the upper right, one pixel of outline.** The old sprites had soft rounded
+   shapes and no outline; the new ones read on any floor.
+
+**Bugs the AI wrote and then had to fix:**
+1. **Unused import.** `DialogueScene` imported `label` after switching its texts to raw
+   `add.text`; `tsc` refused it, and the import was removed.
+2. **The planet ate the page.** The first title layout put a bright planet under the controls
+   and the footer, and the text could not be read. The planet was moved right and down, and
+   the controls got their own plate.
+3. **The visor read as a white band.** Two rows of dark rim around one row of cyan made a
+   slit at 2x. The visor was widened to three rows and the cyan made stronger.
+4. **The HUD character strip collided.** Credits and the rank line overlapped after the
+   font size change; the panel was widened and the credits moved to the right edge.
+
+**Verification actually run:** `tsc --noEmit` clean; 110 unit tests pass; `npm run build`
+passes; `qa-playthrough`, `qa-levels`, `qa-rpg`, `qa-story` (39) and `qa-save` (27) all pass
+with zero page or console errors. Screenshots viewed: `qa/look-title.png`,
+`qa/look-level.png`, `qa/look-hologram.png`, `qa/look-town.png`, `qa/look-ship.png`,
+`qa/look-dialogue.png`, and a 2x zoom on the player sprite.
+
+**Not done, stated plainly:** no human playtest. The deck is still a flat plate with no
+walls, floors, or zone art behind it, so the three zones differ by name and props, not by
+ground. No audio. The style-frame page shows the updated sprites and palette but was not
+re-laid out.
+
+**Human review:** _pending — team to open the title, play one room, and say whether the
+sprite reads at this size._
+
+**Kept:** _pending._

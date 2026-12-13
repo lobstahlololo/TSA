@@ -5,9 +5,12 @@
  *
  * Layout: one row per attribute. Rank pips, the effect you have now, and the
  * effect the next rank adds. A player should never have to guess a rank.
+ * Look: a dark screen of hairline panels, square pip bars, wide letter spacing.
  */
 
 import Phaser from 'phaser';
+import { HUD } from '../art/palette';
+import { FONT, heading, label, panel } from '../art/ui';
 import {
   ATTRIBUTES,
   ATTRIBUTE_INFO,
@@ -23,8 +26,6 @@ import { CODE_FRAGMENTS, codeFragmentsHeld } from '../core/story';
 import { questLog } from '../core/world';
 import { discoveredClues } from '../data/story';
 import { session } from '../systems/session';
-
-const MONO = 'monospace';
 
 export class CharacterScene extends Phaser.Scene {
   private staticGfx!: Phaser.GameObjects.Graphics;
@@ -42,80 +43,79 @@ export class CharacterScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.add.rectangle(0, 0, 1280, 720, 0x03070d, 0.88).setOrigin(0, 0).setDepth(0);
+    this.add.rectangle(0, 0, 1280, 720, 0x03040a, 0.9).setOrigin(0, 0).setDepth(0);
     // A solid sheet, so no level text shows through the numbers.
-    const sheet = this.add.graphics().setDepth(1);
-    sheet.fillStyle(0x060d15, 0.98);
-    sheet.fillRoundedRect(96, 24, 1088, 672, 14);
-    sheet.lineStyle(1.5, 0x25506b, 1);
-    sheet.strokeRoundedRect(96, 24, 1088, 672, 14);
+    panel(this.add.graphics().setDepth(1), 96, 24, 1088, 672, { fillAlpha: 0.98 });
     this.staticGfx = this.add.graphics().setDepth(1);
 
+    heading(this, 120, 48, 'character sheet', { size: 12, color: HUD.accent, spacing: 8 }).setDepth(2);
     this.headerText = this.add
-      .text(120, 52, '', { fontFamily: MONO, fontSize: '22px', color: '#bfe9ff' })
+      .text(120, 68, '', { fontFamily: FONT, fontSize: '22px', color: '#eef1ff', letterSpacing: 4 })
       .setDepth(2);
     this.creditText = this.add
-      .text(1160, 58, '', { fontFamily: MONO, fontSize: '15px', color: '#ffd166' })
+      .text(1160, 60, '', { fontFamily: FONT, fontSize: '15px', color: '#ffd166', letterSpacing: 2 })
       .setOrigin(1, 0)
       .setDepth(2);
     this.pointText = this.add
-      .text(120, 86, '', { fontFamily: MONO, fontSize: '14px', color: '#8ff2c8' })
+      .text(120, 100, '', { fontFamily: FONT, fontSize: '13px', color: '#8ff2c8', letterSpacing: 1 })
       .setDepth(2);
 
     for (let i = 0; i < ATTRIBUTES.length; i++) {
       this.rowTexts.push(
         this.add
-          .text(140, 150 + i * 104, '', {
-            fontFamily: MONO,
+          .text(144, 178 + i * 104, '', {
+            fontFamily: FONT,
             fontSize: '13px',
-            color: '#9fc4da',
-            lineSpacing: 5,
+            color: '#b6c2dd',
+            lineSpacing: 6,
+            letterSpacing: 1,
           })
           .setDepth(2),
       );
     }
 
     this.toolText = this.add
-      .text(120, 476, '', {
-        fontFamily: MONO,
+      .text(120, 500, '', {
+        fontFamily: FONT,
         fontSize: '12px',
-        color: '#8fbfd6',
-        lineSpacing: 5,
+        color: '#b6c2dd',
+        lineSpacing: 6,
         wordWrap: { width: 520 },
+        letterSpacing: 1,
       })
       .setDepth(2);
     this.questText = this.add
-      .text(120, 528, '', {
-        fontFamily: MONO,
+      .text(120, 552, '', {
+        fontFamily: FONT,
         fontSize: '12px',
-        color: '#7fa9c2',
-        lineSpacing: 5,
+        color: '#8f9bc0',
+        lineSpacing: 6,
         wordWrap: { width: 540 },
+        letterSpacing: 1,
       })
       .setDepth(2);
     // Clues are what the player understood, not what they collected. An ending
     // reads them, so the sheet is where a run's story becomes visible.
     this.clueText = this.add
-      .text(700, 476, '', {
-        fontFamily: MONO,
+      .text(700, 500, '', {
+        fontFamily: FONT,
         fontSize: '12px',
-        color: '#9fc4da',
-        lineSpacing: 5,
+        color: '#b6c2dd',
+        lineSpacing: 6,
         wordWrap: { width: 460 },
+        letterSpacing: 1,
       })
       .setDepth(2);
     this.statusText = this.add
-      .text(640, 682, '', { fontFamily: MONO, fontSize: '12px', color: '#8ff2c8' })
+      .text(640, 682, '', { fontFamily: FONT, fontSize: '12px', color: '#8ff2c8', letterSpacing: 2 })
       .setOrigin(0.5, 0)
       .setDepth(2);
 
-    this.add
-      .text(120, 660, '1 / 2 / 3  raise an attribute     C or ESC  close', {
-        fontFamily: MONO,
-        fontSize: '12px',
-        color: '#4f7f9c',
-      })
-      .setDepth(2);
+    label(this, 120, 660, '1 / 2 / 3  RAISE AN ATTRIBUTE     C OR ESC  CLOSE', {
+      size: 11,
+      color: HUD.faint,
+      spacing: 3,
+    }).setDepth(2);
 
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
       if (event.key === 'Escape' || event.key === 'c' || event.key === 'C') {
@@ -158,41 +158,45 @@ export class CharacterScene extends Phaser.Scene {
     const next = LEVEL_XP[level] ?? null;
     const points = pointsAvailable(profile);
     this.headerText.setText(
-      `CHARACTER   ·   LEVEL ${level}${next === null ? '   (max)' : `   ·   ${profile.xp} / ${next} XP`}`,
+      `LEVEL ${level}${next === null ? '   ·   MAX' : `   ·   ${profile.xp} / ${next} XP`}`,
     );
-    this.creditText.setText(`${profile.credits} cr`);
+    this.creditText.setText(`${profile.credits} CR`);
     this.pointText.setText(
       points > 0
         ? `You have ${points} attribute point${points === 1 ? '' : 's'} to spend.`
         : 'No attribute points yet. Solve puzzles and finish quests.',
     );
-    this.pointText.setColor(points > 0 ? '#8ff2c8' : '#5d7488');
+    this.pointText.setColor(points > 0 ? '#8ff2c8' : '#5b6688');
 
-    this.staticGfx.clear();
-    // Experience bar
+    const g = this.staticGfx;
+    g.clear();
+    g.lineStyle(1, HUD.accent, 0.2);
+    g.lineBetween(120, 124, 1160, 124);
+
+    // Experience bar: a square track, one bright fill.
     const from = LEVEL_XP[level - 1] ?? 0;
     const to = next ?? from + 1;
     const ratio = next === null ? 1 : Math.max(0, Math.min(1, (profile.xp - from) / (to - from)));
-    this.staticGfx.fillStyle(0x10202e, 1);
-    this.staticGfx.fillRoundedRect(120, 108, 1040, 8, 4);
-    this.staticGfx.fillStyle(0x4be0ff, 1);
-    this.staticGfx.fillRoundedRect(120, 108, Math.max(1040 * ratio, 3), 8, 4);
+    g.fillStyle(0x111a2c, 1);
+    g.fillRect(120, 132, 1040, 6);
+    g.fillStyle(HUD.accent, 1);
+    g.fillRect(120, 132, Math.max(1040 * ratio, 3), 6);
 
     ATTRIBUTES.forEach((key, index) => {
       const info = ATTRIBUTE_INFO[key];
       const rank = rankOf(profile, key);
-      const y = 150 + index * 104;
-      this.staticGfx.fillStyle(0x081019, 0.9);
-      this.staticGfx.fillRoundedRect(120, y - 12, 1040, 92, 8);
-      this.staticGfx.lineStyle(1, 0x25506b, 0.9);
-      this.staticGfx.strokeRoundedRect(120, y - 12, 1040, 92, 8);
+      const y = 162 + index * 104;
+      panel(g, 120, y, 1040, 92, { fillAlpha: 0.6, ticks: false });
 
       for (let i = 0; i < MAX_RANK; i++) {
-        this.staticGfx.fillStyle(i < rank ? 0x4be0ff : 0x1c3247, 1);
-        this.staticGfx.fillRoundedRect(980 + i * 40, y + 4, 30, 10, 5);
+        g.fillStyle(i < rank ? HUD.accent : 0x1a2740, 1);
+        g.fillRect(980 + i * 40, y + 22, 30, 8);
       }
+      g.lineStyle(1, HUD.accent, 0.35);
+      g.strokeRect(980.5, y + 22.5, 30, 8);
 
       const line = this.rowTexts[index];
+      line.setPosition(144, y + 16);
       line.setText(
         [
           `${index + 1}   ${info.name.toUpperCase()}   ${rank}/${MAX_RANK}`,
@@ -201,6 +205,9 @@ export class CharacterScene extends Phaser.Scene {
         ].join('\n'),
       );
     });
+
+    g.lineStyle(1, HUD.accent, 0.2);
+    g.lineBetween(120, 480, 1160, 480);
 
     const tools = profile.tools.length > 0 ? profile.tools.join(', ') : 'none';
     this.toolText.setText(

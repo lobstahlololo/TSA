@@ -5,9 +5,17 @@
  */
 
 import Phaser from 'phaser';
+import { HUD } from '../art/palette';
+import { heading, label, panel } from '../art/ui';
 import { roomAt } from '../core/world';
 import { writeSave } from '../systems/saveStore';
 import { session } from '../systems/session';
+
+const KEYS: [string, string][] = [
+  ['ESC', 'resume'],
+  ['T', 'reset deck'],
+  ['Q', 'return to title'],
+];
 
 export class PauseScene extends Phaser.Scene {
   constructor() {
@@ -15,26 +23,37 @@ export class PauseScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.add.rectangle(0, 0, 1280, 720, 0x03070d, 0.75).setOrigin(0, 0).setDepth(0);
-    this.add
-      .text(640, 260, 'PAUSED', { fontFamily: 'monospace', fontSize: '34px', color: '#bfe9ff' })
-      .setOrigin(0.5, 0.5);
-    this.add
-      .text(640, 340, 'ESC  resume\nT    reset deck\nQ    return to title', {
-        fontFamily: 'monospace',
-        fontSize: '15px',
-        color: '#7fa9c2',
-        align: 'center',
-        lineSpacing: 10,
-      })
-      .setOrigin(0.5, 0.5);
-    this.add
-      .text(640, 440, 'progress is saved when you enter a room', {
-        fontFamily: 'monospace',
-        fontSize: '12px',
-        color: '#4f7f9c',
-      })
-      .setOrigin(0.5, 0.5);
+    this.add.rectangle(0, 0, 1280, 720, 0x03040a, 0.78).setOrigin(0, 0).setDepth(0);
+    const g = this.add.graphics().setDepth(1);
+    panel(g, 440, 226, 400, 268);
+    g.lineStyle(1, HUD.accent, 0.22);
+    g.lineBetween(464, 292, 816, 292);
+    g.lineBetween(464, 452, 816, 452);
+
+    heading(this, 640, 250, 'paused', { size: 13, color: HUD.accent, spacing: 12 })
+      .setOrigin(0.5, 0)
+      .setDepth(2);
+    label(this, 640, 306, 'DEEP SPACE · HOLOGRAM PUZZLE STORY', {
+      size: 11,
+      color: HUD.faint,
+      spacing: 4,
+    })
+      .setOrigin(0.5, 0)
+      .setDepth(2);
+
+    KEYS.forEach(([key, action], index) => {
+      const y = 332 + index * 34;
+      label(this, 480, y, key, { size: 14, color: HUD.mint, spacing: 4 }).setDepth(2);
+      label(this, 560, y, action, { size: 14, color: HUD.ink, spacing: 2 }).setDepth(2);
+    });
+
+    label(this, 640, 464, 'progress is saved when you enter a room', {
+      size: 11,
+      color: HUD.faint,
+      spacing: 2,
+    })
+      .setOrigin(0.5, 0)
+      .setDepth(2);
 
     this.input.keyboard?.on('keydown-ESC', () => this.resumeGame());
     this.input.keyboard?.on('keydown-T', () => {
