@@ -1,0 +1,11 @@
+# Logs and build output
+node_modules/
+dist/
+qa/
+
+# Editor and OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Holo Deck — Style Frames</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23070b12'/%3E%3Crect x='5' y='3' width='6' height='10' rx='2' fill='%236fe3ff'/%3E%3C/svg%3E"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #070b12;
+        color: #4a657a;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        overflow: hidden;
+      }
+      #game {
+        width: 100vw;
+        height: 100vh;
+      }
+      #frame-label {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        top: 8px;
+        font-size: 10px;
+        letter-spacing: 0.24em;
+        opacity: 0.45;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div id="frame-label">STYLE FRAME</div>
+    <script type="module" src="/src/styleframes.ts"></script>
+  </body>
+</html>
