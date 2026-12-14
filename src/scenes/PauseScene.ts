@@ -23,7 +23,7 @@ export class PauseScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.add.rectangle(0, 0, 1280, 720, 0x2a1a10, 0.45).setOrigin(0, 0).setDepth(0);
+    this.add.rectangle(0, 0, 1280, 720, 0x040814, 0.45).setOrigin(0, 0).setDepth(0);
     const g = this.add.graphics().setDepth(1);
     panel(g, 440, 226, 400, 268);
     g.lineStyle(1, UI.heading, 0.22);

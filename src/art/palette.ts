@@ -117,29 +117,30 @@ export const HOLOGRAM: Palette = {
 };
 
 /**
- * Interface. Warm paper cards, a thick brown edge, and candy colours.
- * Chosen to read on a bright map and to feel friendly to a young player.
+ * Interface. Deep space panels, one cyan edge, and lit pixels for anything you
+ * can press. Bright on dark, so it reads over the map and still feels like space.
  */
 export const UI: Palette = {
-  paper: 0xfdf6e3,
-  paperAlt: 0xfffdf5,
-  paperLight: 0xffffff,
-  track: 0xe3d3b4,
-  edge: 0x6b4423,
-  edgeSoft: 0xa97a4e,
-  ink: 0x3f2a16,
-  inkSoft: 0x6f5236,
-  heading: 0xb4552a,
-  sky: 0x6fc9f0,
-  skyDeep: 0x3f9fd6,
-  sunny: 0xffcc4d,
-  coral: 0xff8a7a,
-  mint: 0x7fe0a8,
-  mintDeep: 0x2f9e63,
+  paper: 0x0e1a2e, // card fill: deep navy, darker than the map
+  paperAlt: 0x122139,
+  paperLight: 0x9fe8ff, // the bright inner line, and the sheen on a button
+  track: 0x1b2b47,
+  edge: 0x4cc9f0, // the card border: one cyan
+  edgeSoft: 0x2b6d86,
+  ink: 0xe9f4ff,
+  inkSoft: 0x9fb6d8,
+  heading: 0x7fe3ff,
+  onBright: 0x06121f, // text on the bright button
+  sky: 0x16233c, // chips
+  skyDeep: 0x0a1424,
+  sunny: 0x8ef0ff, // the one bright button
+  coral: 0xff9fb8,
+  mint: 0x7ff0c0,
+  mintDeep: 0x8ff2c8,
   lilac: 0xb9a6ff,
-  grass: 0x6cc25a,
-  danger: 0xe8543f,
-  shadow: 0x2a1a10,
+  grass: 0x8ef0a8,
+  danger: 0xff6b78,
+  shadow: 0x02040a,
 };
 
 /** Older dark interface values. Kept for the map labels on the ship level. */

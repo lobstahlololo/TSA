@@ -6,13 +6,14 @@
  * The game returns here from the pause screen and from the ending screen, so it
  * opens and closes the same way. Nothing carries over: a run always starts clean.
  *
- * Look: a bright morning sky, green hills, one sunny button, and paper cards.
- * Friendly first: a young player should know where to start without reading much.
+ * Look: deep space, drifting stars, a ringed world, the planet below, and one lit
+ * button. Friendly first: a young player should know where to start without
+ * reading much, and the sky should tell them it is a space game.
  */
 
 import Phaser from 'phaser';
-import { UI } from '../art/palette';
-import { brightBar, cloud, heading, label, panel } from '../art/ui';
+import { SPACE, UI } from '../art/palette';
+import { brightBar, glow, heading, label, panel, starfield } from '../art/ui';
 import { profileFromSave, type SaveData } from '../core/save';
 import { CONTROL_HINTS } from '../data/keymap';
 import { FIRST_LEVEL, levelById } from '../data/levels';
@@ -88,55 +89,71 @@ export class TitleScene extends Phaser.Scene {
 
   private drawBackdrop(): void {
     const g = this.add.graphics().setDepth(0);
-    // A bright morning sky: four flat bands, no gradient.
-    const sky = [0x5cb9e8, 0x79cbf0, 0x9adcf7, 0xc4ecfb];
-    sky.forEach((color, i) => {
-      g.fillStyle(color, 1);
-      g.fillRect(0, (VIEW_H / 4) * i, VIEW_W, VIEW_H / 4 + 1);
+    // Deep space: the void, three soft nebula clouds, and a field of stars.
+    g.fillStyle(SPACE.void, 1);
+    g.fillRect(0, 0, VIEW_W, VIEW_H);
+    glow(g, 180, 148, 340, 0x1b2a63, 0.42);
+    glow(g, 1084, 84, 300, 0x3a2160, 0.36);
+    glow(g, 660, 320, 400, 0x10313f, 0.4);
+    starfield(g, VIEW_W, VIEW_H, 170, 7);
+
+    // A slow layer of stars, so the sky is never quite still.
+    const drift = this.add.graphics().setDepth(0);
+    starfield(drift, VIEW_W, VIEW_H + 80, 40, 31);
+    this.tweens.add({ targets: drift, y: -58, duration: 26000, yoyo: true, repeat: -1 });
+
+    // A far sun, up right: one bright point in a wide cool glow.
+    glow(g, 1128, 158, 120, 0x8ef0ff, 0.3, 14);
+    g.fillStyle(0xc9f4ff, 0.5);
+    g.fillCircle(1128, 158, 26);
+    g.fillStyle(0xe6fbff, 1);
+    g.fillCircle(1128, 158, 15);
+
+    // A small ringed world, up left: the one shape that says space at a glance.
+    this.drawRingedWorld(g, 176, 160, 44);
+
+    // A second, smaller world far off, and a soft haze along the bottom edge, so
+    // the horizon reads as distance rather than a hard line.
+    this.drawRingedWorld(g, 1236, 520, 26);
+    glow(g, 640, 760, 520, 0x1b2a63, 0.3);
+
+    // One shooting star, now and then. It only ever crosses the top corner.
+    const shot = this.add.graphics().setDepth(1);
+    shot.fillStyle(0xffffff, 0.9);
+    shot.fillRect(0, 0, 46, 2);
+    shot.fillStyle(0x8ef0ff, 0.35);
+    shot.fillRect(-18, 0, 20, 2);
+    shot.setPosition(210, 92).setRotation(0.34);
+    this.tweens.add({
+      targets: shot,
+      x: 640,
+      y: 238,
+      alpha: { from: 1, to: 0 },
+      duration: 950,
+      delay: 1400,
+      repeat: -1,
+      repeatDelay: 5200,
     });
-
-    // Sun, up right: one warm disc and a soft ring around it.
-    g.fillStyle(0xffe9a8, 0.4);
-    g.fillCircle(1150, 168, 74);
-    g.fillStyle(0xffd766, 1);
-    g.fillCircle(1150, 168, 52);
-    g.fillStyle(0xfff4c8, 1);
-    g.fillCircle(1134, 152, 22);
-
-    cloud(g, 190, 116, 1.2);
-    cloud(g, 540, 74, 0.85);
-    cloud(g, 880, 168, 1.05);
-    cloud(g, 1160, 322, 0.7);
-
-    // Hills: a far row, then a near row, each with a flat top and round shoulders.
-    g.fillStyle(0x8ecb6a, 1);
-    for (let i = 0; i < 6; i++) g.fillCircle(70 + i * 250, 610, 200);
-    g.fillRect(0, 610, VIEW_W, 110);
-    g.fillStyle(0x6cb554, 1);
-    for (let i = 0; i < 6; i++) g.fillCircle(10 + i * 270, 706, 170);
-    g.fillRect(0, 706, VIEW_W, 14);
-
-    // A few trees on the far hill, so the ground has a scale.
-    this.drawTree(g, 96, 596);
-    this.drawTree(g, 1190, 604);
-    this.drawTree(g, 300, 620);
-
-    // Tufts along the near hill.
-    g.fillStyle(0x88cf6a, 1);
-    for (let x = 20; x < VIEW_W; x += 46) {
-      g.fillRect(x, 682 - ((x / 46) % 3) * 4, 9, 4);
-    }
   }
 
-  private drawTree(g: Phaser.GameObjects.Graphics, cx: number, cy: number): void {
-    g.fillStyle(0x6b4423, 1);
-    g.fillRect(cx - 6, cy, 12, 46);
-    g.fillStyle(0x2f7a3f, 1);
-    g.fillCircle(cx, cy - 12, 38);
-    g.fillStyle(0x3f9a4c, 1);
-    g.fillCircle(cx - 6, cy - 22, 30);
-    g.fillStyle(0x6cc25a, 1);
-    g.fillCircle(cx - 14, cy - 32, 14);
+  /** A little planet with a bright dotted ring, drawn at pixel size. */
+  private drawRingedWorld(g: Phaser.GameObjects.Graphics, cx: number, cy: number, r: number): void {
+    g.fillStyle(0xb9a6ff, 0.16);
+    g.fillEllipse(cx, cy, r * 3.4, r * 1.1);
+    g.fillStyle(0x16233c, 1);
+    g.fillCircle(cx, cy, r);
+    g.fillStyle(0x234a4a, 1);
+    g.fillCircle(cx - 10, cy + 8, r * 0.46);
+    g.fillStyle(0x356a5c, 1);
+    g.fillCircle(cx - 16, cy + 1, r * 0.27);
+    g.fillStyle(0x8ef0ff, 0.85);
+    g.fillCircle(cx - r * 0.66, cy - r * 0.66, 4);
+    for (let t = 0; t <= Math.PI; t += 0.1) {
+      const x = cx + Math.cos(t) * r * 1.7;
+      const y = cy + Math.sin(t) * r * 0.55;
+      g.fillStyle(0xd8ccff, 0.9);
+      g.fillRect(x - 2, y - 1, 5, 3);
+    }
   }
 
   private drawTitle(): void {
@@ -163,18 +180,18 @@ export class TitleScene extends Phaser.Scene {
     })
       .setOrigin(0.5, 0)
       .setDepth(3)
-      .setShadow(4, 6, '#2a1a10', 0, false, true);
+      .setShadow(0, 0, '#4cc9f0', 14, true, true);
     const underline = this.add.graphics().setDepth(4);
     underline.fillStyle(UI.sunny, 1);
     underline.fillRoundedRect(420, 172, 440, 10, 5);
-    underline.lineStyle(3, UI.edge, 1);
+    underline.lineStyle(3, UI.skyDeep, 1);
     underline.strokeRoundedRect(422, 174, 436, 6, 3);
 
     label(this, 640, 202, 'one body, one camera, and the copies you leave behind', {
       size: 16,
-      color: UI.edge,
+      color: UI.ink,
       spacing: 2,
-      stroke: 0xffffff,
+      stroke: '#02040a',
       strokeWidth: 5,
     })
       .setOrigin(0.5, 0)
@@ -220,7 +237,7 @@ export class TitleScene extends Phaser.Scene {
     brightBar(g, 380, 430, 520, 46);
     label(this, 640, 453, save ? '[E]   continue' : '[E]  or  [ENTER]     begin', {
       size: 18,
-      color: UI.edge,
+      color: UI.onBright,
       spacing: 4,
       align: 'center',
     })
@@ -283,6 +300,7 @@ export class TitleScene extends Phaser.Scene {
       label(this, x + 156, y, hint.text, { size: 12, color: UI.inkSoft, spacing: 1 }).setDepth(2);
     });
 
+    // The footer sits on the planet, so it gets its own dark strip.
     label(this, 640, 674, 'V0.1.0   ·   THREE LEVELS   ·   TEN PUZZLES   ·   TWO ENDINGS   ·   NO COMBAT', {
       size: 10,
       color: UI.edge,

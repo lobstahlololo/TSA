@@ -159,27 +159,29 @@ Each sprite is a 16 x 24 grid of roles: `#` outline, `L` highlight, `W` suit, `G
 
 ### 4.6 Interface
 
-Warm paper, one thick brown edge, and candy colours. Chosen to read on a bright map
-and to feel friendly to a young player.
+Deep space panels with one cyan edge and lit pixels for anything you can press.
+It stays in the same world as the story, and it reads over the bright map.
 
 | Role | Hex | Notes |
 | --- | --- | --- |
-| paper | `#FDF6E3` | Card fill |
-| paper light | `#FFFFFF` | The inner line and button highlight |
-| track | `#E3D3B4` | Empty part of a bar |
-| edge | `#6B4423` | The 4 px card border, and label text on a sunny button |
-| edge soft | `#A97A4E` | Lighter borders |
-| ink | `#3F2A16` | Body text |
-| ink soft | `#6F5236` | Secondary text |
-| heading | `#B4552A` | Headings and key caps |
-| sky | `#6FC9F0` | Sky, chips |
-| sunny | `#FFCC4D` | The primary button, highlights |
-| coral | `#FF8A7A` | Warnings, the bad ending |
-| mint | `#7FE0A8` / deep `#2F9E63` | Progress, success; deep for text |
-| lilac | `#B9A6FF` | Rare accent |
-| grass | `#6CC25A` | Hologram progress |
-| danger | `#E8543F` | Recording only |
-| shadow | `#2A1A10` | Card shadow, at 22 % |
+| paper | `#0E1A2E` | Card fill: deep navy |
+| paper alt | `#122139` | Pressed or nested surface |
+| paper light | `#9FE8FF` | The faint inner line, and the sheen on a button |
+| track | `#1B2B47` | Empty part of a bar |
+| edge | `#4CC9F0` | The one cyan: card border, headings |
+| edge soft | `#2B6D86` | Quiet borders |
+| ink | `#E9F4FF` | Body text |
+| ink soft | `#9FB6D8` | Secondary text |
+| heading | `#7FE3FF` | Headings and key caps |
+| on bright | `#06121F` | Text on the bright button |
+| sky | `#16233C` | Chips and tags |
+| sunny | `#8EF0FF` | The primary button and the title glow |
+| coral | `#FF9FB8` | The other ending |
+| mint | `#7FF0C0` / deep `#8FF2C8` | Progress and success |
+| lilac | `#B9A6FF` | A distant world's ring |
+| grass | `#8EF0A8` | Hologram progress |
+| danger | `#FF6B78` | Recording only |
+| shadow | `#02040A` | Card shadow, at 22 % |
 
 ### 4.7 Deep space
 
@@ -251,32 +253,36 @@ The rule is: **luminous, transparent, and clearly not solid.** Nothing more.
 
 The level is drawn as a tile map at 40 × 40 per tile, so it lines up with the 40 px walls in the level files.
 
-| Zone | Ground | Walls | Props |
+Every level is a spacecraft deck. The story happens inside the wreck: the deck under your feet is steel on all three levels, and only the light changes.
+
+| Deck | Ground | Walls | Props |
 | --- | --- | --- | --- |
-| Planet | grass with tufts and flowers, a dirt road between the doors | hedge with a lit top and a dark lip, a tree line behind it | trees, bushes, tall grass, rocks |
-| Town | the same grass, a sand road | plaster fence wall | street lamps, crates, fences, bushes |
-| Ship | steel plate with seams and bolts, a walkway band | steel wall with rivets and one cyan trim | vents and cable runs |
+| Hull (crash site) | cold steel plates, bolts, floor grates, a lit walkway | bulkhead panels with rivets and one cyan trim | cable runs, a buckled plate, cable spills, small debris |
+| Port (lived-in deck) | warmer steel, the same walkway | bulkhead with a brighter cyan trim | lockers, crates, benches, vents |
+| Core (containment) | darker plates, the same walkway | bulkhead with one warm emergency trim | coolant tanks, pipe bends, hazard stripes |
 
 Rules:
 
 - **Ground is baked once.** Each room is drawn into a texture on load, then drawn as one image. A room is a few thousand shapes, and a `Graphics` object is rebuilt every frame, so drawing it live costs the frame rate.
 - **No per-tile colour swaps.** One base colour, then soft patches, tufts and pebbles placed by a fixed hash. A checkerboard of tile colours reads as a grid, not as ground.
 - **Props never change the rules.** Doors, plates, machines and exits are drawn inside the rect the level file already uses. Nothing moves, and no collision comes from art.
-- **Map text gets its own surface.** A sign sits on a cream board, a label carries a light outline, and the HUD uses dark chips over the bright map.
+- **Map text gets its own surface.** A sign sits on a dark navy board with a cyan edge, every label carries a dark chip, and the room name sits on the same chip. Light ink on dark steel is the only pair used on the map.
 
 ## 9. Interface styling
 
-The interface is for a young player. Warm paper cards, a thick brown edge, a soft
-shadow, and big friendly letters. You should know where to press without reading much.
+The interface is the same world as the story: deep space panels, one cyan line,
+lit pixels for anything you can press. It is warm and simple to read, but it is
+never a sunny meadow — the player is on a ship, not on a farm.
 
-- **One card shape.** Paper fill, 4 px brown edge, a 2 px bright inner line, and a soft shadow. Radius 16 for menus and 14 for the HUD. Every screen uses it.
-- **One pressable shape.** A sunny bar with a 4 px edge and a dark brown label. One per screen at most.
-- **Colour has meaning.** Paper for surfaces, terracotta for headings, grass for progress, sunny for the main action, coral for a warning, red for recording only.
-- **Text is ink on paper.** Body `#3F2A16`, secondary `#6F5236`. No text smaller than 10 px, and 14 px for anything you must read.
-- **On the map, text carries a halo.** Labels get a light stroke; the room name and the level name sit on small paper chips.
+- **One card shape.** Navy fill, 4 px cyan edge, a faint bright inner line, and a soft shadow. Radius 16 for menus and 14 for the HUD. Every screen uses it.
+- **One pressable shape.** A lit cyan bar with an almost-black label. One per screen at most.
+- **Colour has meaning.** Cyan for structure and the main action, mint for progress, coral for the other ending, red for recording only.
+- **Text is light on dark.** Body `#E9F4FF`, secondary `#9FB6D8`. No text smaller than 10 px, and 14 px for anything you must read.
+- **On the map, text carries a halo.** Labels get a stroke; the room name and the level name sit on small dark chips.
 - **Bars are pills.** A rounded track and a rounded fill, so progress reads at a glance.
+- **Space is drawn softly.** Nebulae are nested low-alpha circles (`glow()`), never flat discs, and a planet in the background is a soft haze, never a hard edge.
 - HUD anchors: recorder top-left, hologram top-right, character bottom-left, prompt above the player, story line low centre.
-- Banned: dark technical panels, thin hairlines on their own, tiny grey labels, and more than three cards on screen at once.
+- Banned: paper or sunny-meadow screens, hard-edged nebula discs, thin hairlines on their own, tiny grey labels, and more than three cards on screen at once.
 
 ## 10. Asset naming
 

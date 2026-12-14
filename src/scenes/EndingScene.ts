@@ -6,12 +6,13 @@
  * The text is data. Discovery changes it: clues add lines, so the ending a
  * player reads is the one their run earned.
  *
- * Look: a sunset sky behind a paper card, so the story closes on a warm picture.
+ * Look: deep space behind a lit card, with the planet below. The good ending adds
+ * gold to the rim of the world, so the last picture carries the mood.
  */
 
 import Phaser from 'phaser';
 import { UI } from '../art/palette';
-import { FONT, heading, label, panel } from '../art/ui';
+import { FONT, glow, heading, label, panel, starfield } from '../art/ui';
 import { createProfile } from '../core/profile';
 import { endingText } from '../data/story';
 import { clearSave } from '../systems/saveStore';
@@ -35,23 +36,15 @@ export class EndingScene extends Phaser.Scene {
     const ending = endingText(profile, id);
     const trueEnding = id === 'preserve';
 
-    // A sunset sky, so the story closes on a warm picture.
+    // Deep space, so the story ends where it began. The true ending lights the
+    // rim of the planet gold instead of cold blue.
     const g = this.add.graphics().setDepth(0);
-    const sky = trueEnding ? [0x4c6fa8, 0x7f7fb5, 0xd79b8a, 0xffc08a] : [0x39405e, 0x6b5570, 0xb8766c, 0xe0a06f];
-    sky.forEach((color, i) => {
-      g.fillStyle(color, 1);
-      g.fillRect(0, 180 * i, 1280, 181);
-    });
-    g.fillStyle(0xfff0c0, 0.35);
-    g.fillCircle(trueEnding ? 640 : 980, 470, 120);
-    g.fillStyle(0xffd98a, 1);
-    g.fillCircle(trueEnding ? 640 : 980, 470, 78);
-    for (let i = 0; i < 6; i++) {
-      g.fillStyle(i % 2 === 0 ? 0x2f5a4a : 0x24483b, 1);
-      g.fillCircle(100 + i * 250, 640, 180);
-    }
-    g.fillStyle(0x1e3b31, 1);
-    g.fillRect(0, 700, 1280, 20);
+    g.fillStyle(0x03040a, 1);
+    g.fillRect(0, 0, 1280, 720);
+    glow(g, trueEnding ? 320 : 980, 120, 380, trueEnding ? 0x2a2258 : 0x141a33, 0.5, 22);
+    glow(g, 760, 260, 340, 0x10313f, 0.36, 22);
+    glow(g, trueEnding ? 980 : 320, 700, 340, trueEnding ? 0x4a3a1a : 0x14233f, 0.28, 22);
+    starfield(g, 1280, 720, trueEnding ? 160 : 90, trueEnding ? 21 : 5);
 
     panel(this.add.graphics().setDepth(1), 140, 84, 1000, 552, { fillAlpha: 1 });
 
@@ -75,7 +68,7 @@ export class EndingScene extends Phaser.Scene {
       .text(220, 268, ending.lines.join('\n\n'), {
         fontFamily: FONT,
         fontSize: '16px',
-        color: '#4a3520',
+        color: '#e9f4ff',
         wordWrap: { width: 840 },
         lineSpacing: 8,
         letterSpacing: 1,

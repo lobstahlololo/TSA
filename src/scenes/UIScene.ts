@@ -3,8 +3,8 @@
  * Owns: reading sim state and showing it. Nothing else.
  * It never changes game state. Every value shown comes from session.sim.
  *
- * Look: three hairline panels on deep navy, small caps, square bars. One accent
- * colour per meaning: cyan for the hologram, danger red for the recorder.
+ * Look: three lit cards on deep space, one cyan edge, small caps, pill bars. One
+ * accent colour per meaning: cyan for the hologram, danger red for the recorder.
  */
 
 import Phaser from 'phaser';
@@ -16,8 +16,8 @@ import { CODE_FRAGMENTS, codeFragmentsHeld } from '../core/story';
 import { CONTROL_HINTS } from '../data/keymap';
 import { session } from '../systems/session';
 
-const TITLE = { fontFamily: FONT, fontSize: '11px', color: '#8a6a4a', letterSpacing: 4 } as const;
-const VALUE = { fontFamily: FONT, fontSize: '15px', color: '#3f2a16', letterSpacing: 1 } as const;
+const TITLE = { fontFamily: FONT, fontSize: '11px', color: '#9fb6d8', letterSpacing: 4 } as const;
+const VALUE = { fontFamily: FONT, fontSize: '15px', color: '#e9f4ff', letterSpacing: 1 } as const;
 
 export class UIScene extends Phaser.Scene {
   private panel!: Phaser.GameObjects.Graphics;
@@ -53,9 +53,9 @@ export class UIScene extends Phaser.Scene {
       .text(1256, 100, '', {
         fontFamily: FONT,
         fontSize: '12px',
-        color: '#7a5a3c',
+        color: '#9fb6d8',
         letterSpacing: 3,
-        backgroundColor: 'rgba(253,246,227,0.96)',
+        backgroundColor: 'rgba(10,20,36,0.92)',
         padding: { left: 8, right: 8, top: 3, bottom: 3 },
       })
       .setOrigin(1, 0)
@@ -66,21 +66,21 @@ export class UIScene extends Phaser.Scene {
       .text(1256, 128, '', {
         fontFamily: FONT,
         fontSize: '11px',
-        color: '#2f9e63',
+        color: '#8ff2c8',
         letterSpacing: 3,
-        backgroundColor: 'rgba(253,246,227,0.96)',
+        backgroundColor: 'rgba(10,20,36,0.92)',
         padding: { left: 8, right: 8, top: 3, bottom: 3 },
       })
       .setOrigin(1, 0)
       .setDepth(2);
 
     this.promptText = this.add
-      .text(640, 96, '', { fontFamily: FONT, fontSize: '15px', color: '#3f2a16', letterSpacing: 2 })
+      .text(640, 96, '', { fontFamily: FONT, fontSize: '15px', color: '#e9f4ff', letterSpacing: 2 })
       .setOrigin(0.5, 0.5)
       .setDepth(2);
 
     this.noticeText = this.add
-      .text(640, 130, '', { fontFamily: FONT, fontSize: '13px', color: '#2f7fa8', letterSpacing: 2 })
+      .text(640, 130, '', { fontFamily: FONT, fontSize: '13px', color: '#7fe3ff', letterSpacing: 2 })
       .setOrigin(0.5, 0.5)
       .setDepth(2);
 
@@ -88,11 +88,11 @@ export class UIScene extends Phaser.Scene {
     // so progression feedback never needs a menu.
     this.charTitle = this.add.text(40, 598, '', TITLE).setDepth(2);
     this.charValue = this.add
-      .text(388, 598, '', { fontFamily: FONT, fontSize: '12px', color: '#c78212', letterSpacing: 2 })
+      .text(388, 598, '', { fontFamily: FONT, fontSize: '12px', color: '#ffd166', letterSpacing: 2 })
       .setOrigin(1, 0)
       .setDepth(2);
     this.charRanks = this.add
-      .text(40, 620, '', { fontFamily: FONT, fontSize: '12px', color: '#3f2a16', letterSpacing: 2 })
+      .text(40, 620, '', { fontFamily: FONT, fontSize: '12px', color: '#e9f4ff', letterSpacing: 2 })
       .setDepth(2);
 
     // Story lines sit low and quiet. They never pause the game.
@@ -100,7 +100,7 @@ export class UIScene extends Phaser.Scene {
       .text(640, 566, '', {
         fontFamily: FONT,
         fontSize: '14px',
-        color: '#3f2a16',
+        color: '#e9f4ff',
         align: 'center',
         wordWrap: { width: 880 },
         lineSpacing: 6,
@@ -113,7 +113,7 @@ export class UIScene extends Phaser.Scene {
       .text(640, 300, '', {
         fontFamily: FONT,
         fontSize: '26px',
-        color: '#2f9e63',
+        color: '#8ff2c8',
         align: 'center',
         lineSpacing: 10,
         letterSpacing: 8,
@@ -125,9 +125,9 @@ export class UIScene extends Phaser.Scene {
       .text(40, 682, CONTROL_HINTS.map((h) => `${h.keys}  ${h.text}`).join('   ·   '), {
         fontFamily: FONT,
         fontSize: '10px',
-        color: '#7a5a3c',
+        color: '#9fb6d8',
         letterSpacing: 2,
-        backgroundColor: 'rgba(253,246,227,0.92)',
+        backgroundColor: 'rgba(10,20,36,0.9)',
         padding: { left: 8, right: 8, top: 3, bottom: 3 },
       })
       .setDepth(2);
@@ -146,7 +146,7 @@ export class UIScene extends Phaser.Scene {
     const next = LEVEL_XP[level] ?? null;
     const points = pointsAvailable(profile);
     this.charTitle.setText(`CHARACTER · LV ${level}${points > 0 ? ` · ${points} PT` : ''}`);
-    this.charTitle.setColor(points > 0 ? '#2f9e63' : '#8a6a4a');
+    this.charTitle.setColor(points > 0 ? '#8ff2c8' : '#9fb6d8');
     this.charValue.setText(`${profile.credits} CR`);
     this.charRanks.setText(
       `HOL ${rankOf(profile, 'holography')}   ENG ${rankOf(profile, 'engineering')}   COM ${rankOf(profile, 'communication')}   CODE ${codeFragmentsHeld(profile)}/${CODE_FRAGMENTS.length}   C SHEET`,
@@ -171,23 +171,23 @@ export class UIScene extends Phaser.Scene {
       const seconds = (frames * TICK_MS) / 1000;
       const cap = sim.recordingCapSeconds;
       this.recTitle.setText('● RECORDING');
-      this.recTitle.setColor('#e8543f');
+      this.recTitle.setColor('#ff6b78');
       this.recValue.setText(`${seconds.toFixed(1)}s / ${cap.toFixed(1)}s    R STOP`);
-      this.recValue.setColor('#8a3a2a');
+      this.recValue.setColor('#ffb0a0');
       const width = 260;
       const used = Math.min(frames / state.recordingCapTicks, 1);
       pill(this.panel, 40, 70, width, 10, UI.danger, used);
     } else if (state.lastRecording) {
       const seconds = ((state.lastRecording.frames.length - 1) * TICK_MS) / 1000;
       this.recTitle.setText('RECORDER');
-      this.recTitle.setColor('#8a6a4a');
+      this.recTitle.setColor('#9fb6d8');
       this.recValue.setText(`stored ${seconds.toFixed(1)}s    R RE-RECORD`);
-      this.recValue.setColor('#3f2a16');
+      this.recValue.setColor('#e9f4ff');
     } else {
       this.recTitle.setText('RECORDER');
-      this.recTitle.setColor('#8a6a4a');
+      this.recTitle.setColor('#9fb6d8');
       this.recValue.setText('empty    R RECORD');
-      this.recValue.setColor('#7a5a3c');
+      this.recValue.setColor('#9fb6d8');
     }
 
     // Holograms: shows the newest active one and how many slots are in use.
@@ -197,21 +197,21 @@ export class UIScene extends Phaser.Scene {
       const progress = sim.hologramProgress(activeCount - 1);
       const seconds = (newest.elapsedMs / 1000).toFixed(1);
       this.holoTitle.setText(`HOLOGRAM ${activeCount}/${state.hologramCap}`);
-      this.holoTitle.setColor('#2f8fc0');
+      this.holoTitle.setColor('#7fe3ff');
       this.holoValue.setText(`${seconds}s    Q ADD · F CLEAR`);
-      this.holoValue.setColor('#3f2a16');
+      this.holoValue.setColor('#e9f4ff');
       const width = 260;
       pill(this.panel, 980, 70, width, 10, UI.grass, progress);
     } else if (state.lastRecording) {
       this.holoTitle.setText(`HOLOGRAM 0/${state.hologramCap}`);
-      this.holoTitle.setColor('#8a6a4a');
+      this.holoTitle.setColor('#9fb6d8');
       this.holoValue.setText('ready    Q DEPLOY');
-      this.holoValue.setColor('#7a5a3c');
+      this.holoValue.setColor('#9fb6d8');
     } else {
       this.holoTitle.setText(`HOLOGRAM 0/${state.hologramCap}`);
-      this.holoTitle.setColor('#8a6a4a');
+      this.holoTitle.setColor('#9fb6d8');
       this.holoValue.setText('no recording');
-      this.holoValue.setColor('#9a7a58');
+      this.holoValue.setColor('#64789e');
     }
 
     // Prompt
@@ -222,7 +222,7 @@ export class UIScene extends Phaser.Scene {
           ? `[E] ${prompt.label.toUpperCase()} — ${prompt.blocked}`
           : `[E] ${prompt.verb.toUpperCase()} — ${prompt.label}`,
       );
-      this.promptText.setColor(prompt.blocked ? '#d6493a' : '#3f2a16');
+      this.promptText.setColor(prompt.blocked ? '#ff8fa0' : '#e9f4ff');
       this.promptText.setVisible(true);
     } else {
       this.promptText.setVisible(false);
@@ -235,14 +235,14 @@ export class UIScene extends Phaser.Scene {
       const shown = (state.rebootMs / 1000).toFixed(1);
       const needed = (rebootHoldMs / 1000).toFixed(1);
       this.noticeText.setText(`REBOOT ${shown} / ${needed} S — KEEP THE MEMORY PLATES LIT`);
-      this.noticeText.setColor('#c78212');
+      this.noticeText.setColor('#ffd166');
       this.noticeText.setVisible(true);
     } else {
       // Latest notice, shown for 3 seconds of game time
       const last = state.notices[state.notices.length - 1];
       if (last && state.tick - last.tick < 180) {
         this.noticeText.setText(last.text);
-        this.noticeText.setColor('#2f7fa8');
+        this.noticeText.setColor('#7fe3ff');
         this.noticeText.setVisible(true);
       } else {
         this.noticeText.setVisible(false);
@@ -268,7 +268,7 @@ export class UIScene extends Phaser.Scene {
     }
   }
 
-  /** Three cards: recorder, hologram, character. Warm paper, thick edge. */
+  /** Three cards: recorder, hologram, character. Deep navy, one cyan edge. */
   private drawPanels(): void {
     const g = this.panel;
     g.clear();

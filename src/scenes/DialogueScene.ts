@@ -25,7 +25,7 @@ export class DialogueScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.add.rectangle(0, 0, 1280, 720, 0x2a1a10, 0.35).setOrigin(0, 0).setDepth(0);
+    this.add.rectangle(0, 0, 1280, 720, 0x040814, 0.35).setOrigin(0, 0).setDepth(0);
 
     const g = this.add.graphics().setDepth(1);
     panel(g, 140, 322, 1000, 356, { fillAlpha: 0.97 });
@@ -39,7 +39,7 @@ export class DialogueScene extends Phaser.Scene {
       .text(164, 344, '', {
         fontFamily: FONT,
         fontSize: '19px',
-        color: '#3f2a16',
+        color: '#e9f4ff',
         letterSpacing: 4,
       })
       .setDepth(2);
@@ -47,7 +47,7 @@ export class DialogueScene extends Phaser.Scene {
       .text(1116, 350, '', {
         fontFamily: FONT,
         fontSize: '11px',
-        color: '#8a6a4a',
+        color: '#9fb6d8',
         letterSpacing: 4,
       })
       .setOrigin(1, 0)
@@ -57,7 +57,7 @@ export class DialogueScene extends Phaser.Scene {
       .text(164, 420, '', {
         fontFamily: FONT,
         fontSize: '15px',
-        color: '#4a3520',
+        color: '#e9f4ff',
         wordWrap: { width: 940 },
         lineSpacing: 8,
         letterSpacing: 1,
@@ -70,7 +70,7 @@ export class DialogueScene extends Phaser.Scene {
           .text(164, 502 + i * 21, '', {
             fontFamily: FONT,
             fontSize: '14px',
-            color: '#7a5a3c',
+            color: '#9fb6d8',
             letterSpacing: 1,
           })
           .setDepth(2),
@@ -81,7 +81,7 @@ export class DialogueScene extends Phaser.Scene {
       .text(1116, 652, '1–8 choose    ESC leave', {
         fontFamily: FONT,
         fontSize: '10px',
-        color: '#9a7a58',
+        color: '#64789e',
         letterSpacing: 3,
       })
       .setOrigin(1, 0)
@@ -121,10 +121,10 @@ export class DialogueScene extends Phaser.Scene {
       if (!line) return;
       if (option.locked) {
         line.setText(`${index + 1}  ${option.label}  —  ${option.reason ?? 'locked'}`);
-        line.setColor('#9a7a58');
+        line.setColor('#64789e');
       } else {
         line.setText(`${index + 1}  ${option.label}`);
-        line.setColor('#3f2a16');
+        line.setColor('#e9f4ff');
       }
       line.setVisible(true);
     });

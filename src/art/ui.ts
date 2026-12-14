@@ -3,9 +3,9 @@
  * Owns: reusable draw helpers (cards, buttons, pills, sky, planet) and text style.
  * Does not own: layout. Each scene decides where its panels go.
  *
- * The language: warm paper cards with a thick brown edge and a soft shadow, big
- * friendly lettering, and candy colours for anything you can press. It is meant
- * to read at a glance on a bright map, and to look like a game you want to touch.
+ * The language: deep space cards with one cyan edge and a soft shadow, big bright
+ * lettering, and lit pixels for anything you can press. It reads at a glance on a
+ * bright map, and it keeps the space mood of the story.
  */
 
 import type Phaser from 'phaser';
@@ -28,6 +28,8 @@ export interface TextOptions {
   lineSpacing?: number;
   stroke?: number | string;
   strokeWidth?: number;
+  /** A CSS colour behind the text, for a label that sits on the map. */
+  background?: string;
 }
 
 /** One text style for the whole interface, so nothing drifts. */
@@ -47,6 +49,7 @@ export function label(
     lineSpacing: options.lineSpacing ?? 7,
   };
   if (options.wrap) style.wordWrap = { width: options.wrap };
+  if (options.background) style.backgroundColor = options.background;
   if (options.stroke) {
     style.stroke = typeof options.stroke === 'string' ? options.stroke : hex(options.stroke);
     style.strokeThickness = options.strokeWidth ?? 4;
@@ -54,7 +57,7 @@ export function label(
   return scene.add.text(x, y, text, style);
 }
 
-/** A heading: bold letters in warm terracotta, wide spacing. */
+/** A heading: bright cyan capitals, wide spacing. */
 export function heading(
   scene: Phaser.Scene,
   x: number,
@@ -86,7 +89,7 @@ export interface PanelOptions {
 }
 
 /**
- * A card: paper fill, thick brown edge, a bright inner line, and a soft shadow.
+ * A card: navy fill, one cyan edge, a faint inner line, and a soft shadow.
  * Rounded on purpose. This is the one shape the whole interface uses.
  */
 export function panel(
@@ -108,7 +111,7 @@ export function panel(
   g.lineStyle(4, edge, options.edgeAlpha ?? 1);
   g.strokeRoundedRect(x + 2, y + 2, w - 4, h - 4, radius);
   if (options.inner !== false) {
-    g.lineStyle(2, UI.paperLight, 0.85);
+    g.lineStyle(2, UI.paperLight, 0.3);
     g.strokeRoundedRect(x + 8, y + 8, w - 16, h - 16, Math.max(4, radius - 6));
   }
   if (options.ticks) {
@@ -134,10 +137,10 @@ export function brightBar(
   g.fillRoundedRect(x + 3, y + 4, w, h, 12);
   g.fillStyle(color, 1);
   g.fillRoundedRect(x, y, w, h, 12);
-  g.fillStyle(UI.paperLight, 0.55);
+  g.fillStyle(0xffffff, 0.35);
   g.fillRoundedRect(x + 5, y + 4, w - 10, Math.round(h * 0.34), 8);
-  g.lineStyle(4, UI.edge, 1);
-  g.strokeRoundedRect(x + 2, y + 2, w - 4, h - 4, 12);
+  g.lineStyle(3, UI.skyDeep, 1);
+  g.strokeRoundedRect(x + 1.5, y + 1.5, w - 3, h - 3, 12);
 }
 
 /** A rounded track for a bar, so progress reads as a candy stripe. */
@@ -215,8 +218,28 @@ export function cloud(g: Phaser.GameObjects.Graphics, cx: number, cy: number, sc
 }
 
 /**
+ * A soft round glow: nested circles at a low alpha, so the edge never shows.
+ * Use it for a nebula or a lamp, never for a solid shape.
+ */
+export function glow(
+  g: Phaser.GameObjects.Graphics,
+  cx: number,
+  cy: number,
+  radius: number,
+  color: number,
+  alpha = 0.5,
+  rings = 10,
+): void {
+  const step = alpha / rings;
+  for (let i = rings; i >= 1; i--) {
+    g.fillStyle(color, step);
+    g.fillCircle(cx, cy, (radius * i) / rings);
+  }
+}
+
+/**
  * A planet seen from orbit: a stepped arc of pixel bands, a lit atmosphere rim,
- * and a few city lights on the night side.
+ * and a few city lights on the night side. The rim colour sets the mood.
  */
 export function planetArc(
   g: Phaser.GameObjects.Graphics,
@@ -225,6 +248,7 @@ export function planetArc(
   radius: number,
   bottom: number,
   step = 4,
+  rim = SPACE.atmosphere,
 ): void {
   const random = rng(97);
   const body: { y: number; x0: number; x1: number }[] = [];
@@ -241,10 +265,10 @@ export function planetArc(
   for (const row of body) {
     for (let x = row.x0; x < row.x1; x += step) {
       const noise = random();
-      if (noise > 0.82) {
-        g.fillStyle(noise > 0.94 ? SPACE.landLight : SPACE.land, 1);
+      if (noise > 0.9) {
+        g.fillStyle(noise > 0.965 ? SPACE.landLight : SPACE.land, 0.9);
         g.fillRect(x, row.y, step, step);
-      } else if (noise < 0.045) {
+      } else if (noise < 0.03) {
         g.fillStyle(SPACE.cloud, 0.3);
         g.fillRect(x, row.y, step, step);
       }
@@ -254,8 +278,8 @@ export function planetArc(
   for (const row of body) {
     for (let x = row.x0; x < row.x1; x += step) {
       if (x > cx - radius * 0.35) continue;
-      if (random() > 0.93) {
-        g.fillStyle(SPACE.lights, 0.85);
+      if (random() > 0.96) {
+        g.fillStyle(SPACE.lights, 0.5);
         g.fillRect(x, row.y, 1, 1);
       }
     }
@@ -263,9 +287,11 @@ export function planetArc(
 
   const top = body[0];
   if (top) {
-    g.fillStyle(SPACE.atmosphere, 0.85);
+    g.fillStyle(rim, 0.85);
     g.fillRect(top.x0, top.y, top.x1 - top.x0, 1);
-    g.fillStyle(SPACE.atmosphere, 0.22);
+    g.fillStyle(rim, 0.16);
     g.fillRect(top.x0, top.y - 3, top.x1 - top.x0, 3);
+    g.fillStyle(rim, 0.07);
+    g.fillRect(top.x0, top.y - 9, top.x1 - top.x0, 6);
   }
 }

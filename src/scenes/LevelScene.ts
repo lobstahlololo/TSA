@@ -3,9 +3,10 @@
  * Owns: input routing, fixed stepping, camera per room, and all world drawing.
  * Does not own: rules (core/sim.ts) or the HUD (UIScene).
  *
- * Look: a classic top-down map. Grass and a dirt road on the planet, a town of
- * brick and lane in the settlement, steel plate on the ship. The ground is drawn
- * once into its own layer; only moving parts are redrawn each frame.
+ * Look: a spacecraft interior seen from above. Riveted floor plates, a lit
+ * walkway between the doors, bulkheads, cable runs, and crates along the wall.
+ * The ground is drawn once into its own layer; only moving parts are redrawn
+ * each frame.
  */
 
 import Phaser from 'phaser';
@@ -42,7 +43,7 @@ export class LevelScene extends Phaser.Scene {
   private keys!: InputSource;
   private gfx!: Phaser.GameObjects.Graphics;
   private mapLayer: Phaser.GameObjects.GameObject[] = [];
-  private theme: ThemeName = 'meadow';
+  private theme: ThemeName = 'hull';
   private roomLabel!: Phaser.GameObjects.Text;
   private currentRoomId = '';
   private frameCount = 0;
@@ -209,21 +210,17 @@ export class LevelScene extends Phaser.Scene {
   // ------------------------------------------------------------------- text
 
   private buildStaticText(): void {
-    // On a bright map, small text gets a light outline so it stays legible.
-    const dark = this.theme !== 'deck';
-    const ink = dark ? '#25301b' : '#dfe6f7';
-    const halo = dark ? '#f4f8e6' : '#05060f';
-
+    // Every deck is dark steel, so all map text is light ink on a dark surface.
     const signTitle = {
       fontFamily: 'monospace',
       fontSize: '17px',
-      color: dark ? '#3b2b16' : '#d8f7ff',
+      color: '#d8f7ff',
       letterSpacing: 2,
     };
     const signBody = {
       fontFamily: 'monospace',
       fontSize: '13px',
-      color: dark ? '#5c4a30' : '#9fc4da',
+      color: '#9fc4da',
       lineSpacing: 6,
     };
     for (const sign of this.sim.state.level.signs) {
@@ -240,10 +237,10 @@ export class LevelScene extends Phaser.Scene {
           {
             fontFamily: 'monospace',
             fontSize: '11px',
-            color: ink,
+            color: '#d8f7ff',
             letterSpacing: 2,
-            stroke: halo,
-            strokeThickness: 3,
+            backgroundColor: 'rgba(3,4,10,0.72)',
+            padding: { left: 6, right: 6, top: 2, bottom: 2 },
           },
         )
         .setOrigin(0.5, 0.5)
@@ -255,10 +252,10 @@ export class LevelScene extends Phaser.Scene {
         .text(npc.x + 17, npc.y - 26, `${npc.name.toUpperCase()} · ${npc.role.toUpperCase()}`, {
           fontFamily: 'monospace',
           fontSize: '11px',
-          color: npc.hologram ? '#0d6b7a' : ink,
+          color: npc.hologram ? '#7fe3ff' : '#d8f7ff',
           letterSpacing: 2,
-          stroke: halo,
-          strokeThickness: 3,
+          backgroundColor: 'rgba(3,4,10,0.72)',
+          padding: { left: 6, right: 6, top: 2, bottom: 2 },
         })
         .setOrigin(0.5, 0.5)
         .setDepth(12);
@@ -270,10 +267,8 @@ export class LevelScene extends Phaser.Scene {
           .text(0, 0, 'HOLOGRAM', {
             fontFamily: 'monospace',
             fontSize: '10px',
-            color: dark ? '#0d6b7a' : '#7fe3ff',
+            color: '#7fe3ff',
             letterSpacing: 3,
-            stroke: halo,
-            strokeThickness: 3,
           })
           .setOrigin(0.5, 0.5)
           .setDepth(14)
@@ -281,14 +276,14 @@ export class LevelScene extends Phaser.Scene {
       );
     }
 
-    // The room name sits in a dark chip, so it reads over bright ground.
+    // The room name sits in a dark chip, so it reads over the deck plates.
     this.roomLabel = this.add
       .text(VIEW_W / 2, 46, '', {
         fontFamily: 'monospace',
         fontSize: '11px',
-        color: '#3f2a16',
+        color: '#e9f4ff',
         letterSpacing: 3,
-        backgroundColor: 'rgba(253,246,227,0.95)',
+        backgroundColor: 'rgba(10,20,36,0.92)',
         padding: { left: 12, right: 12, top: 5, bottom: 5 },
       })
       .setOrigin(0.5, 0.5)

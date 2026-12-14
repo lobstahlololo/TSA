@@ -490,3 +490,106 @@ empty with a short conversation.
 see if they press the right button without help._
 
 **Kept:** _pending._
+
+### 2026-12-13 — Buffy (Freebuff) — Session 13: back to space, brighter
+
+**Asked:** "it should still be space themed, just be more engaging."
+
+Session 12 had over-corrected into a sunny meadow: blue sky, green hills, cream
+paper. That lost the space setting. This session keeps the shape language and puts
+the space back.
+
+**Produced (source):**
+- `src/art/palette.ts` — `UI` set changed to deep space: navy cards, one cyan edge,
+  near-white ink, and one lit cyan button.
+- `src/art/ui.ts` — `glow()` added (nested low-alpha circles) so a nebula or a sun
+  has no hard edge. `planetArc()` takes a rim colour. Text style accepts a
+  background chip.
+- `src/scenes/TitleScene.ts` — deep space: void, three soft nebulae, two star
+  layers (one drifts), a far sun, a ringed world, a second distant world, one
+  shooting star. The lit button and the cards stay.
+- `src/scenes/EndingScene.ts` — space again, with a warm haze for the true ending.
+- HUD, dialogue, sheet, pause, and map labels re-tinted to light ink on navy.
+- `ART_DIRECTION.md` §4.6, §9 — the space interface values and rules.
+
+**Design decisions, made on purpose:**
+1. **Shape stays, colour changes.** Rounded cards and one lit button are what made
+   the interface easy to read. Only the palette and the backdrop go back to space.
+2. **Motion is the "engaging" part.** A drifting star layer and one shooting star
+   make the title feel alive without a video or a heavy effect.
+3. **Two worlds, not a horizon.** A ringed world and a far sun say "space" at a
+   glance, and neither puts a hard line behind the text.
+4. **Map labels get dark chips.** A light label on light grass was unreadable where
+   it crossed a sign.
+
+**Bugs the AI wrote and then had to fix:**
+1. **Nebulae were hard discs.** Flat circles at 40 % alpha showed their edge. Fixed
+   with `glow()`.
+2. **A planet arc became speckle.** Its body was almost the same colour as the void,
+   so only the land noise showed. The arc was removed from the title and ending and
+   replaced with soft haze.
+3. **A gold stripe across the ending.** A plain `fillRect` horizon read as a bar.
+   Removed.
+4. **Unused import and a missing text option.** `planetArc` stayed imported, and
+   `backgroundColor` was not a typed option; `tsc` caught both.
+
+**Verification actually run:** `tsc --noEmit` clean after each fix; 110 unit tests
+pass; `npm run build` passes at 1,569 kB / 371 kB gzip; `qa-playthrough`, `qa-levels`,
+`qa-rpg`, `qa-story`, `qa-save` and `qa-styleframes` all pass with no page or console
+errors. Screenshots viewed: `qa/ui-title.png`, `qa/ui-hud.png`, `qa/ui-dialogue.png`,
+`qa/ui-sheet.png`, `qa/ui-pause.png`, `qa/ui-ending.png`.
+
+**Not done, stated plainly:** no human playtest. The map art is still the bright
+meadow from the previous pass; only the interface changed.
+
+**Human review:** _pending — team to say if the title screen now reads as space._
+
+**Kept:** _pending._
+
+### 2026-12-13 — Buffy (Freebuff) — Session 14: the map becomes a spacecraft deck
+
+**Asked:** "Also the map should be spacecraft", then commit and push.
+
+**Produced:**
+- `src/art/tiles.ts` — rewritten. The meadow, hedge and town themes are gone. All
+  three levels now use a spacecraft interior: riveted floor plates with corner
+  bolts and floor grates, a lit walkway between the doors with a cyan strip and
+  grating, bulkhead walls with rivets and one trim line, a cable run and vents
+  along the top wall, and lamp pools on the walkway.
+- Three decks, one language: `hull` (crash site: buckled plate, cable spills,
+  debris), `hab` (port deck: lockers, crates, benches), `core` (containment:
+  coolant tanks, pipe boxes, hazard stripes, warm emergency trim).
+- `src/scenes/LevelScene.ts` — default theme is `hull`; map text is now light ink
+  only, because every deck is dark. The dark/light branches were removed.
+- `ART_DIRECTION.md` §8.1 — the zone table is now the three decks, and map text is
+  light ink on dark steel.
+- `README.md` — the look line names the spacecraft interior.
+
+**Design decisions, made on purpose:**
+1. **Steel on every level.** One material, three lights, so the levels stay one
+   place: the wreck. Only the palette and a few props change.
+2. **The walkway still lines up with the doors.** The lit band sits at y 300 to 440,
+   the same band the doors use, so the route reads in one look.
+3. **Light is soft.** Lamp pools are three nested low-alpha ellipses, not one flat
+   oval with a visible edge.
+4. **One accent per deck.** Cyan trim on the hull and the port deck, one warm
+   emergency trim in the core, so the last level feels hotter.
+
+**Bugs the AI wrote and then had to fix:**
+1. **An unused local.** `walkBottom` was left in the scatter function; `tsc` caught it.
+2. **Lamp pools read as fog patches.** The first version used one 300 px ellipse at
+   4 % alpha, and its edge was visible on the deck. Replaced with three small ones.
+3. **The core trim framed the screen.** Full-alpha orange on every wall top read as
+   a border. Trim alpha dropped to 0.62.
+
+**Verification actually run:** `tsc --noEmit` clean; 110 unit tests pass;
+`npm run build` passes at 1,569 kB / 371 kB gzip; `qa-levels`, `qa-playthrough` and
+`qa-rpg` pass with no page or console errors. Screenshots viewed: `qa/map-level-01.png`,
+`qa/map-level-02.png`, `qa/map-level-03.png`.
+
+**Not done, stated plainly:** no human playtest. The level 2 story is still the alien
+town; only its floor is a deck now, so the text and the art need a team decision.
+
+**Human review:** _pending — team to say if all three decks should be ship interior._
+
+**Kept:** _pending._

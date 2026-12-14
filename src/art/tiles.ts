@@ -1,18 +1,22 @@
 /**
- * tiles.ts — the tile map: ground, walls, and the props that sit on the map.
+ * tiles.ts — the tile map: floor plates, bulkheads, and the props that sit on the deck.
  * Owns: how the world looks. Nothing else.
  * Does not own: geometry or rules. Walls, doors, plates and machines come from the
  * level file, and every sprite here is drawn inside the rect the rules already use.
  *
- * The look is the classic top-down RPG map: a 40 px tile grid, flat ground with
- * hand-placed tufts, a dirt road between the doors, hedges for walls, and chunky
- * props. One light direction (upper right), hard edges, no gradients.
+ * The look is a spacecraft interior on a 40 px grid: riveted floor plates, a lit
+ * walkway between the doors, bulkheads for walls, cable runs and vents along the
+ * top, crates and lockers along the bottom. One light direction (upper right),
+ * hard edges, no gradients.
+ *
+ * Three decks, one language: the crashed hull, the lived-in port deck, and the
+ * containment core. Only the palette and a few props change between them.
  */
 
 import type Phaser from 'phaser';
 import type { Rect } from '../core/geometry';
 
-export type ThemeName = 'meadow' | 'town' | 'deck';
+export type ThemeName = 'hull' | 'hab' | 'core';
 
 /** One tile. The walls are 40 thick, so the grid lines up with the rules exactly. */
 export const TILE = 40;
@@ -21,21 +25,19 @@ interface Theme {
   ground: number;
   groundAlt: number;
   groundLine: number;
-  tuft: number;
-  tuftDark: number;
-  flower: number;
-  flowerAlt: number;
-  path: number;
-  pathAlt: number;
-  pathEdge: number;
-  pathDark: number;
-  hedge: number;
-  hedgeTop: number;
-  hedgeShade: number;
-  hedgeTrim: number;
-  leaf: number;
-  leafLight: number;
-  leafDark: number;
+  plate: number;
+  bolt: number;
+  walk: number;
+  walkAlt: number;
+  walkEdge: number;
+  walkLight: number;
+  bulk: number;
+  bulkTop: number;
+  bulkShade: number;
+  bulkTrim: number;
+  pipe: number;
+  pipeLight: number;
+  cable: number;
   stone: number;
   stoneLight: number;
   stoneDark: number;
@@ -43,91 +45,33 @@ interface Theme {
   metalTop: number;
   screen: number;
   glow: number;
+  warm: number;
   door: number;
   doorFrame: number;
   doorSeam: number;
   board: number;
   boardEdge: number;
   ink: number;
-  /** True for the ship: bolts and panel seams instead of grass and flowers. */
-  mechanical: boolean;
 }
 
-const MEADOW: Theme = {
-  ground: 0x74b45e,
-  groundAlt: 0x6cab57,
-  groundLine: 0x5d9a4d,
-  tuft: 0x8cc772,
-  tuftDark: 0x4e8642,
-  flower: 0xf2e071,
-  flowerAlt: 0xe8736f,
-  path: 0xd3b483,
-  pathAlt: 0xc8a878,
-  pathEdge: 0xba9a6d,
-  pathDark: 0xa2855e,
-  hedge: 0x3a7a45,
-  hedgeTop: 0x4e9450,
-  hedgeShade: 0x28563a,
-  hedgeTrim: 0x1b3f28,
-  leaf: 0x2f7a3f,
-  leafLight: 0x4f9a52,
-  leafDark: 0x1f5530,
-  stone: 0x9aa0a6,
-  stoneLight: 0xc4cace,
-  stoneDark: 0x6f767c,
-  metal: 0x8fa0ad,
-  metalTop: 0xb9c7d2,
-  screen: 0x2b8fbf,
-  glow: 0x7fe3ff,
-  door: 0x8a5a34,
-  doorFrame: 0x5f3d22,
-  doorSeam: 0x3c2715,
-  board: 0xf1e3c2,
-  boardEdge: 0x6b4f2e,
-  ink: 0x35291a,
-  mechanical: false,
-};
-
-const TOWN: Theme = {
-  ...MEADOW,
-  ground: 0x7ab161,
-  groundAlt: 0x71a859,
-  groundLine: 0x5f9150,
-  path: 0xcdb08a,
-  pathAlt: 0xc2a581,
-  pathEdge: 0xb0916c,
-  pathDark: 0x97795a,
-  hedge: 0xb07a48,
-  hedgeTop: 0xcf9a62,
-  hedgeShade: 0x84572f,
-  hedgeTrim: 0x5d3d20,
-  leaf: 0x357a3f,
-  leafLight: 0x539a52,
-  leafDark: 0x235530,
-  door: 0x9a6a3a,
-  doorFrame: 0x5f3d22,
-  doorSeam: 0x3c2715,
-};
-
-const DECK: Theme = {
-  ground: 0x2b3a52,
-  groundAlt: 0x27354b,
-  groundLine: 0x1f2c40,
-  tuft: 0x546b8c,
-  tuftDark: 0x1a2638,
-  flower: 0x7fe3ff,
-  flowerAlt: 0xffb454,
-  path: 0x35506b,
-  pathAlt: 0x30495f,
-  pathEdge: 0x4a6b8c,
-  pathDark: 0x22344a,
-  hedge: 0x1b2740,
-  hedgeTop: 0x2a3c5c,
-  hedgeShade: 0x121c2e,
-  hedgeTrim: 0x7fe3ff,
-  leaf: 0x2a3c5c,
-  leafLight: 0x3a4f74,
-  leafDark: 0x1a2740,
+/** The crash site: cold, damaged, one working lamp. */
+const HULL: Theme = {
+  ground: 0x233247,
+  groundAlt: 0x26374e,
+  groundLine: 0x16212f,
+  plate: 0x2c4059,
+  bolt: 0x50708f,
+  walk: 0x2b4055,
+  walkAlt: 0x27394c,
+  walkEdge: 0x4c7590,
+  walkLight: 0x7fe3ff,
+  bulk: 0x1b2740,
+  bulkTop: 0x2c3d5c,
+  bulkShade: 0x0f1726,
+  bulkTrim: 0x4cc9f0,
+  pipe: 0x314a66,
+  pipeLight: 0x496783,
+  cable: 0x36506c,
   stone: 0x455772,
   stoneLight: 0x6b819f,
   stoneDark: 0x2a3b52,
@@ -135,25 +79,92 @@ const DECK: Theme = {
   metalTop: 0x5a7395,
   screen: 0x123a4a,
   glow: 0x7fe3ff,
+  warm: 0xffb454,
   door: 0x8e9aa6,
   doorFrame: 0x38495f,
   doorSeam: 0x1d2836,
-  board: 0x1b2740,
+  board: 0x10203a,
+  boardEdge: 0x4cc9f0,
+  ink: 0xe9f4ff,
+};
+
+/** The port deck: lived in, warm lamps, crates stacked by the wall. */
+const HAB: Theme = {
+  ...HULL,
+  ground: 0x2a3a4e,
+  groundAlt: 0x2e3f53,
+  groundLine: 0x1c2a3a,
+  plate: 0x35495f,
+  bolt: 0x5d7d9c,
+  walk: 0x2f4660,
+  walkAlt: 0x2b4159,
+  walkEdge: 0x55799a,
+  walkLight: 0x8ef0ff,
+  bulk: 0x20304a,
+  bulkTop: 0x33476a,
+  bulkShade: 0x121c2e,
+  bulkTrim: 0x7fe3ff,
+  pipe: 0x36506b,
+  pipeLight: 0x4f6d8a,
+  stone: 0x4a5f7a,
+  stoneLight: 0x7189a6,
+  stoneDark: 0x2c3d52,
+  metal: 0x415877,
+  metalTop: 0x6280a2,
+  screen: 0x1a3f4f,
+  glow: 0x8ef0ff,
+  warm: 0xffc46b,
+  door: 0x9aa6b2,
+  doorFrame: 0x3c4f68,
+  doorSeam: 0x1f2b3b,
+  board: 0x122139,
   boardEdge: 0x7fe3ff,
-  ink: 0xeef1ff,
-  mechanical: true,
+};
+
+/** The containment core: darker, one warm emergency light. */
+const CORE: Theme = {
+  ...HULL,
+  ground: 0x1c2839,
+  groundAlt: 0x202d40,
+  groundLine: 0x121b28,
+  plate: 0x26374d,
+  bolt: 0x445e7d,
+  walk: 0x243a50,
+  walkAlt: 0x213548,
+  walkEdge: 0x456881,
+  walkLight: 0x8ef0ff,
+  bulk: 0x16202f,
+  bulkTop: 0x263650,
+  bulkShade: 0x0b1220,
+  bulkTrim: 0xff8a5c,
+  pipe: 0x2c4157,
+  pipeLight: 0x415a74,
+  cable: 0x334a63,
+  stone: 0x3d4e67,
+  stoneLight: 0x60758f,
+  stoneDark: 0x243246,
+  metal: 0x354863,
+  metalTop: 0x516a8a,
+  screen: 0x2a1a1a,
+  glow: 0x8ef0ff,
+  warm: 0xff8a5c,
+  door: 0x8e9aa6,
+  doorFrame: 0x33455b,
+  doorSeam: 0x1a2431,
+  board: 0x0d1a2c,
+  boardEdge: 0xff8a5c,
 };
 
 export function themeFor(levelId: string): ThemeName {
-  if (levelId === 'level-02') return 'town';
-  if (levelId === 'level-03') return 'deck';
-  return 'meadow';
+  if (levelId === 'level-02') return 'hab';
+  if (levelId === 'level-03') return 'core';
+  return 'hull';
 }
 
 export function themePalette(name: ThemeName): Theme {
-  if (name === 'town') return TOWN;
-  if (name === 'deck') return DECK;
-  return MEADOW;
+  if (name === 'hab') return HAB;
+  if (name === 'core') return CORE;
+  return HULL;
 }
 
 /** Fixed hash, so the same map is drawn on every load. */
@@ -239,278 +250,259 @@ function drawRoomGround(g: Phaser.GameObjects.Graphics, rect: Rect, t: Theme): v
   const top = rect.y + TILE;
   const right = rect.x + rect.w - TILE;
   const bottom = rect.y + rect.h - 2 * TILE;
+  const walkTop = rect.y + 300;
+  const walkBottom = rect.y + 440;
 
-  // One flat base, then soft patches. A per-tile colour swap would read as a chessboard.
+  // One flat base, then 80 px plates. A per-tile colour swap would read as a chessboard.
   px(g, left, top, right - left, bottom - top, t.ground);
+  for (let x = left; x < right; x += 80) px(g, x, top, 1, bottom - top, t.plate, 0.6);
+  for (let y = top; y < bottom; y += 80) px(g, left, y, right - left, 1, t.plate, 0.6);
+
   for (let y = top; y < bottom; y += TILE) {
     for (let x = left; x < right; x += TILE) {
       const r = hash(x, y);
-      if (t.mechanical) {
-        // Steel: a panel seam per tile, bolts, and a lighter plate here and there.
-        if (r > 0.7) px(g, x, y, TILE, TILE, t.groundAlt, 0.8);
-        px(g, x, y, TILE, 1, t.groundLine);
-        px(g, x, y, 1, TILE, t.groundLine);
-        px(g, x + 4, y + 4, 2, 2, t.tuft, 0.7);
-        continue;
+      if (r > 0.9) px(g, x, y, TILE, TILE, t.groundAlt, 0.8);
+      // A floor grate here and there, always whole tiles.
+      if (r > 0.94 && y + TILE < walkTop) drawGrate(g, { x, y, w: TILE, h: TILE }, t);
+      // Bolts at every plate corner, with one lit edge so they read as raised.
+      if (x % 80 === 0 && y % 80 === 0) {
+        px(g, x + 4, y + 4, 3, 3, t.bolt, 0.9);
+        px(g, x + 4, y + 4, 1, 1, t.stoneLight, 0.7);
       }
-      if (r > 0.82) px(g, x, y, TILE, TILE, t.groundAlt, 0.75);
-      // Tufts: two short strokes, placed by the hash so they never line up.
-      const ox = 5 + Math.floor(hash(x + 7, y + 3) * 26);
-      const oy = 7 + Math.floor(hash(x + 11, y + 5) * 26);
-      px(g, x + ox, y + oy, 5, 2, t.tuft);
-      px(g, x + ox + 3, y + oy + 3, 4, 2, t.tuftDark, 0.5);
-      if (r > 0.9) {
-        px(g, x + ox + 8, y + oy + 9, 3, 3, t.flowerAlt);
-        px(g, x + ox + 9, y + oy + 10, 1, 1, 0xfff2b0);
-      } else if (r > 0.6 && r < 0.66) {
-        px(g, x + ox + 4, y + oy + 8, 6, 2, t.tuftDark, 0.45);
-      }
+      // Wear: short scuffs, never in the same place twice.
+      if (r > 0.55 && r < 0.6) px(g, x + 12, y + 26, 9, 2, t.groundLine, 0.7);
+      if (r > 0.2 && r < 0.23) px(g, x + 24, y + 14, 2, 8, t.groundLine, 0.6);
     }
   }
 
-  drawRoad(g, left, right, rect.y + 300, rect.y + 460, t);
+  drawWalkway(g, left, right, walkTop, walkBottom, t);
 }
 
-/** The dirt road: one band across the room, level with both doorways. */
-function drawRoad(g: Phaser.GameObjects.Graphics, left: number, right: number, top: number, bottom: number, t: Theme): void {
-  px(g, left, top, right - left, bottom - top, t.path);
-  for (let y = top; y < bottom; y += TILE) {
-    for (let x = left; x < right; x += TILE) {
-      const r = hash(x + 3, y + 17);
-      if (t.mechanical) {
-        px(g, x, y, TILE, 1, t.pathDark);
-        px(g, x + 12, y + 18, 16, 3, t.pathEdge, 0.5);
-        continue;
-      }
-      if (r > 0.7) px(g, x, y, TILE, TILE, t.pathAlt, 0.7);
-      // Pebbles and worn patches, never in the same place twice.
-      if (r > 0.82) px(g, x + 10, y + 12, 5, 3, t.pathEdge, 0.9);
-      if (r < 0.12) px(g, x + 20, y + 26, 8, 3, t.pathDark, 0.5);
-      if (r > 0.45 && r < 0.52) px(g, x + 26, y + 8, 4, 2, t.pathDark, 0.7);
-    }
+/** The lit walkway: a metal deck between the doorways, with a cyan strip. */
+function drawWalkway(g: Phaser.GameObjects.Graphics, left: number, right: number, top: number, bottom: number, t: Theme): void {
+  px(g, left, top, right - left, bottom - top, t.walk);
+  // Cross plates and a raised edge on each side.
+  for (let x = left; x < right; x += 80) {
+    px(g, x, top + 2, 1, bottom - top - 4, t.walkEdge, 0.35);
+    px(g, x + 8, top + 10, 2, 2, t.bolt, 0.8);
+    px(g, x + 8, bottom - 12, 2, 2, t.bolt, 0.8);
   }
-  // Soft verges: a broken edge, not a straight line.
-  for (let x = left; x < right; x += 10) {
-    const broken = hash(x, top) > 0.6;
-    if (broken) px(g, x, top - 3, 10, 3, t.pathEdge, 0.85);
-    if (hash(x, bottom) > 0.6) px(g, x, bottom, 10, 3, t.pathEdge, 0.85);
+  px(g, left, top, right - left, 3, t.walkEdge, 0.9);
+  px(g, left, bottom - 3, right - left, 3, t.walkEdge, 0.9);
+  px(g, left, top + 3, right - left, 2, t.walkLight, 0.22);
+  // The light strip down the middle, drawn as two thin lines with a soft halo.
+  const mid = Math.round((top + bottom) / 2) + 22;
+  g.fillStyle(t.walkLight, 0.05);
+  g.fillRect(left, mid - 7, right - left, 14);
+  px(g, left, mid - 2, right - left, 2, t.walkLight, 0.5);
+  px(g, left, mid + 2, right - left, 1, t.walkLight, 0.24);
+  // Grating under the strip, so the deck reads as metal, not paint.
+  for (let x = left + 6; x < right; x += 12) {
+    px(g, x, mid - 16, 2, 10, t.walkAlt, 0.7);
+    px(g, x, mid + 8, 2, 10, t.walkAlt, 0.7);
   }
-  px(g, left, top - 1, right - left, 1, t.pathDark, 0.5);
-  px(g, left, bottom, right - left, 1, t.pathDark, 0.5);
 }
 
-/** Trees, bushes, flowers and rocks, placed by hash and kept off the road. */
+/** A vent grille on the floor. */
+function drawGrate(g: Phaser.GameObjects.Graphics, r: Rect, t: Theme): void {
+  px(g, r.x + 4, r.y + 4, r.w - 8, r.h - 8, t.groundLine, 0.9);
+  for (let i = 0; i < 5; i++) {
+    px(g, r.x + 7, r.y + 8 + i * 6, r.w - 14, 2, t.plate, 0.75);
+  }
+  g.lineStyle(1, t.bolt, 0.6);
+  g.strokeRect(r.x + 4.5, r.y + 4.5, r.w - 9, r.h - 9);
+}
+
+/** Props on the deck. Placed by hash and kept off the walkway. */
 function drawRoomScatter(g: Phaser.GameObjects.Graphics, rect: Rect, t: Theme, name: ThemeName): void {
   const left = rect.x + TILE;
   const right = rect.x + rect.w - TILE;
+  const walkTop = rect.y + 300;
 
-  if (name === 'town') {
-    // A town reads by its street furniture: lamps on the road, a fence at the
-    // bottom, crates and goods in the field.
-    for (let x = left + 120; x < right - 120; x += 320) {
-      drawLamp(g, x, rect.y + 286, t);
+  // Cable runs and a pipe along the top wall, with brackets.
+  px(g, left + 20, rect.y + 86, right - left - 40, 8, t.pipe);
+  px(g, left + 20, rect.y + 86, right - left - 40, 2, t.pipeLight, 0.8);
+  px(g, left + 20, rect.y + 96, right - left - 40, 4, t.pipe, 0.8);
+  for (let x = left + 40; x < right - 40; x += 180) {
+    px(g, x, rect.y + 82, 6, 22, t.stoneDark);
+    px(g, x, rect.y + 82, 2, 22, t.stoneLight, 0.5);
+  }
+  // Two ceiling vents, so the top of the room is not an empty band.
+  for (let x = left + 220; x < right - 120; x += 560) {
+    px(g, x, rect.y + 48, 96, 26, t.stoneDark, 0.85);
+    for (let i = 0; i < 5; i++) px(g, x + 10, rect.y + 54 + i * 4, 76, 2, t.plate, 0.6);
+    px(g, x, rect.y + 48, 96, 2, t.stoneLight, 0.6);
+  }
+
+  // Lamp pools on the walkway: three soft ellipses under each housing, so the
+  // light fades out instead of ending on a visible edge.
+  for (let x = left + 160; x < right - 80; x += 320) {
+    for (let i = 0; i < 3; i++) {
+      g.fillStyle(t.walkLight, 0.05 - i * 0.012);
+      g.fillEllipse(x, rect.y + 356, 104 + i * 56, 38 + i * 20);
     }
-    for (let x = left + 30; x < right - 30; x += 150) {
-      const y = rect.y + 566;
-      const r = hash(x, 41);
-      if (r > 0.66) drawFence(g, x, y, t);
-      else if (r > 0.3) drawCrate(g, x + 20, y + 6, t);
-      else drawBush(g, x + 10, y - 10, t);
+    // The housing above the pool.
+    px(g, x - 26, walkTop - 14, 52, 8, t.stoneDark);
+    px(g, x - 22, walkTop - 12, 44, 4, t.walkLight, 0.8);
+  }
+
+  if (name === 'hull') {
+    // Crash damage: a buckled plate, a cable spill, and debris.
+    const bx = left + 96;
+    px(g, bx, rect.y + 176, 120, 74, t.stoneDark, 0.9);
+    px(g, bx + 6, rect.y + 182, 108, 62, t.groundAlt, 0.9);
+    g.lineStyle(3, t.groundLine, 0.9);
+    g.beginPath();
+    g.moveTo(bx + 10, rect.y + 190);
+    g.lineTo(bx + 46, rect.y + 214);
+    g.lineTo(bx + 30, rect.y + 236);
+    g.lineTo(bx + 74, rect.y + 240);
+    g.strokePath();
+    px(g, bx + 4, rect.y + 176, 112, 3, t.warm, 0.5);
+    // Cable spilling from the wall.
+    for (let i = 0; i < 3; i++) {
+      const cy = rect.y + 246 + i * 9;
+      g.lineStyle(3, t.cable, 0.9);
+      g.beginPath();
+      g.moveTo(left, cy);
+      g.lineTo(left + 60, cy + 6);
+      g.lineTo(left + 74, cy + 22 - i * 4);
+      g.strokePath();
     }
-    for (let x = left + 80; x < right - 80; x += 210) {
-      if (hash(x, 63) > 0.55) drawBush(g, x, rect.y + 470, t);
+    // Scattered shards, low and small.
+    for (let x = left + 320; x < right - 80; x += 240) {
+      if (hash(x, 91) < 0.4) continue;
+      px(g, x, rect.y + 560, 18, 4, t.stoneDark);
+      px(g, x + 4, rect.y + 556, 8, 4, t.stone);
+      px(g, x + 38, rect.y + 572, 12, 3, t.stoneDark, 0.8);
     }
   }
 
-  if (!t.mechanical && name !== 'town') {
-    // A tree line along the top edge, tucked under the hedge.
-    for (let x = left + 40; x < right - 40; x += 190) {
-      const nudge = Math.round((hash(x, 3) - 0.5) * 40);
-      drawTree(g, x + nudge, rect.y + 74 + Math.round(hash(x, 9) * 16), t);
+  if (name === 'hab') {
+    // Lockers at the top, a bench and crates at the bottom.
+    for (let x = left + 380; x < right - 320; x += 520) {
+      drawLockers(g, x, rect.y + 148, t);
     }
-    // Bushes and tall grass in the lower field.
-    for (let x = left + 60; x < right - 60; x += 150) {
-      const r = hash(x, 21);
-      const y = rect.y + 520 + Math.round(hash(x, 33) * 80);
-      if (r > 0.6) drawBush(g, x, y, t);
-      else if (r > 0.3) drawTallGrass(g, x, y, t);
-      else drawRocks(g, x, y, t);
+    for (let x = left + 120; x < right - 120; x += 260) {
+      const stack = hash(x, 63) > 0.5;
+      drawCrate(g, x, rect.y + 540, t);
+      if (stack) drawCrate(g, x + 8, rect.y + 508, t);
+      if (hash(x, 71) > 0.6) drawBench(g, x + 90, rect.y + 560, t);
     }
-    // Flowers along the road verge.
-    for (let x = left + 30; x < right - 30; x += 70) {
-      if (hash(x, 55) > 0.55) {
-        px(g, x, rect.y + 470 + Math.round(hash(x, 61) * 10), 4, 4, t.flower);
-        px(g, x + 1, rect.y + 471 + Math.round(hash(x, 61) * 10), 2, 2, 0xfff6c4);
+  }
+
+  if (name === 'core') {
+    // Coolant tanks, pipe bends, and hazard stripes by the doorways.
+    for (let x = left + 180; x < right - 160; x += 400) {
+      drawTank(g, x, rect.y + 502, t);
+      if (hash(x, 47) > 0.45) drawTank(g, x + 54, rect.y + 502, t);
+    }
+    for (let x = left + 100; x < right - 100; x += 300) {
+      px(g, x, rect.y + 210, 60, 40, t.stoneDark, 0.9);
+      px(g, x + 4, rect.y + 214, 52, 32, t.groundLine, 0.9);
+      for (let i = 0; i < 4; i++) {
+        px(g, x + 8 + i * 13, rect.y + 220, 7, 20, t.warm, 0.35);
       }
-    }
-  } else if (t.mechanical) {
-    // The ship: vents, cable runs, and two warm lamps in the deck.
-    for (let x = left + 80; x < right - 80; x += 210) {
-      px(g, x, rect.y + 520, 60, 18, t.groundLine, 1);
-      for (let i = 0; i < 3; i++) px(g, x + 8 + i * 18, rect.y + 524, 12, 10, t.groundAlt, 1);
-      if (hash(x, 77) > 0.5) {
-        px(g, x + 90, rect.y + 240, 34, 6, t.tuft, 0.7);
-        px(g, x + 104, rect.y + 246, 6, 44, t.tuft, 0.35);
-      }
+      px(g, x, rect.y + 210, 60, 2, t.warm, 0.6);
     }
   }
+
+  // One warm emergency lamp in every deck, near the left door.
+  const lx = left + 60;
+  px(g, lx, rect.y + 300, 12, 26, t.stoneDark);
+  px(g, lx + 2, rect.y + 303, 8, 8, t.warm);
+  g.fillStyle(t.warm, 0.06);
+  g.fillEllipse(lx + 6, rect.y + 330, 90, 46);
 }
 
-function drawTree(g: Phaser.GameObjects.Graphics, cx: number, cy: number, t: Theme): void {
-  // Trunk first, then the canopy over it, so the tree stands on the ground.
-  px(g, cx - 7, cy + 8, 14, 30, t.doorFrame);
-  px(g, cx - 7, cy + 8, 5, 30, t.door);
-  px(g, cx - 26, cy + 34, 52, 8, t.leafDark, 0.35);
-
-  g.fillStyle(t.leafDark, 1);
-  g.fillCircle(cx, cy, 36);
-  g.fillStyle(t.leaf, 1);
-  g.fillCircle(cx - 4, cy - 6, 30);
-  g.fillStyle(t.leafLight, 1);
-  g.fillCircle(cx - 12, cy - 16, 13);
-  px(g, cx + 2, cy - 26, 14, 8, t.leafLight, 0.75);
-  // Leaf bumps around the edge, so the canopy is not a perfect circle.
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    g.fillStyle(i % 2 === 0 ? t.leaf : t.leafDark, 1);
-    g.fillCircle(cx + Math.cos(a) * 30, cy + Math.sin(a) * 28, 11);
+function drawLockers(g: Phaser.GameObjects.Graphics, x: number, y: number, t: Theme): void {
+  px(g, x + 3, y + 6, 126, 60, 0x000000, 0.25);
+  for (let i = 0; i < 3; i++) {
+    const lx = x + i * 42;
+    px(g, lx, y, 40, 60, t.metal);
+    px(g, lx, y, 40, 4, t.metalTop);
+    px(g, lx, y + 56, 40, 4, t.stoneDark);
+    px(g, lx + 30, y + 26, 4, 12, t.bolt);
+    for (let v = 0; v < 3; v++) px(g, lx + 6, y + 12 + v * 6, 28, 2, t.stoneDark, 0.5);
   }
-  // Two notches and a shaded lower edge, so the canopy is not a flat disc.
-  px(g, cx + 10, cy + 8, 12, 8, t.leafDark, 0.55);
-  px(g, cx - 30, cy + 6, 10, 8, t.leafDark, 0.5);
-  px(g, cx - 22, cy + 20, 44, 6, t.leafDark, 0.45);
+  px(g, x, y, 122, 2, t.stoneLight, 0.4);
 }
 
-/** A street lamp: dark post, warm head, a soft pool of light on the road. */
-function drawLamp(g: Phaser.GameObjects.Graphics, cx: number, cy: number, t: Theme): void {
-  px(g, cx - 3, cy, 6, 74, t.doorFrame);
-  px(g, cx - 1, cy, 2, 74, t.door);
-  px(g, cx - 9, cy - 10, 18, 12, t.doorFrame);
-  px(g, cx - 6, cy - 8, 12, 8, 0xffd98a);
-  px(g, cx - 4, cy - 7, 4, 3, 0xfff4c8);
-  g.fillStyle(0xffd98a, 0.12);
-  g.fillEllipse(cx, cy + 34, 60, 26);
-  g.fillStyle(0xffd98a, 0.09);
-  g.fillEllipse(cx, cy + 34, 96, 40);
-  px(g, cx - 7, cy + 72, 14, 4, t.doorSeam, 0.7);
-}
-
-/** A short fence: two rails on three posts. */
-function drawFence(g: Phaser.GameObjects.Graphics, x: number, y: number, t: Theme): void {
-  for (let i = 0; i < 3; i++) px(g, x + i * 22, y - 6, 6, 30, t.doorFrame);
-  px(g, x, y, 50, 5, t.door);
-  px(g, x, y + 12, 50, 5, t.door);
-  px(g, x, y + 17, 50, 2, t.doorSeam, 0.6);
-}
-
-/** A crate: a wooden box with cross braces. */
 function drawCrate(g: Phaser.GameObjects.Graphics, x: number, y: number, t: Theme): void {
-  px(g, x + 2, y + 26, 32, 6, 0x000000, 0.16);
-  px(g, x, y, 32, 30, t.door);
-  px(g, x, y, 32, 4, t.pathEdge);
-  px(g, x, y + 26, 32, 4, t.doorSeam);
-  g.lineStyle(2, t.doorSeam, 0.7);
-  g.strokeRect(x + 1, y + 1, 30, 28);
-  px(g, x + 4, y + 6, 24, 2, t.doorFrame, 0.7);
-  px(g, x + 14, y + 4, 3, 22, t.doorFrame, 0.5);
+  px(g, x + 3, y + 26, 34, 6, 0x000000, 0.22);
+  px(g, x, y, 34, 30, t.metal);
+  px(g, x, y, 34, 4, t.metalTop);
+  px(g, x, y + 26, 34, 4, t.stoneDark);
+  g.lineStyle(2, t.stoneDark, 0.8);
+  g.strokeRect(x + 1, y + 1, 32, 28);
+  px(g, x + 6, y + 8, 22, 3, t.stoneDark, 0.6);
+  px(g, x + 15, y + 4, 4, 22, t.glow, 0.5);
 }
 
-function drawBush(g: Phaser.GameObjects.Graphics, cx: number, cy: number, t: Theme): void {
-  g.fillStyle(t.leafDark, 1);
-  g.fillCircle(cx, cy, 22);
-  g.fillStyle(t.leaf, 1);
-  g.fillCircle(cx - 2, cy - 3, 18);
-  px(g, cx - 12, cy - 12, 12, 4, t.leafLight, 0.8);
-  px(g, cx - 16, cy + 10, 26, 4, t.leafDark, 0.6);
+function drawBench(g: Phaser.GameObjects.Graphics, x: number, y: number, t: Theme): void {
+  px(g, x + 2, y + 14, 70, 6, 0x000000, 0.22);
+  px(g, x, y, 72, 8, t.metalTop);
+  px(g, x, y + 8, 72, 5, t.stoneDark);
+  px(g, x + 6, y + 13, 6, 14, t.stoneDark);
+  px(g, x + 60, y + 13, 6, 14, t.stoneDark);
+  px(g, x, y, 72, 2, t.glow, 0.4);
 }
 
-function drawTallGrass(g: Phaser.GameObjects.Graphics, cx: number, cy: number, t: Theme): void {
-  px(g, cx - 22, cy, 52, 16, t.tuftDark, 0.5);
-  for (let i = 0; i < 9; i++) {
-    const x = cx - 20 + i * 6;
-    const h = 10 + Math.round(hash(cx + i, cy) * 8);
-    px(g, x, cy - h, 3, h + 12, t.groundLine, 1);
-    px(g, x + 1, cy - h, 1, h, t.tuft, 0.9);
-  }
-}
-
-function drawRocks(g: Phaser.GameObjects.Graphics, cx: number, cy: number, t: Theme): void {
-  px(g, cx - 18, cy + 8, 40, 8, t.stoneDark, 0.4);
-  px(g, cx - 16, cy - 4, 26, 16, t.stoneDark);
-  px(g, cx - 16, cy - 10, 18, 10, t.stone);
-  px(g, cx - 12, cy - 12, 10, 4, t.stoneLight);
-  px(g, cx + 6, cy + 2, 12, 10, t.stone);
-  px(g, cx + 8, cy, 8, 3, t.stoneLight, 0.8);
+function drawTank(g: Phaser.GameObjects.Graphics, x: number, y: number, t: Theme): void {
+  px(g, x + 4, y + 78, 34, 8, 0x000000, 0.25);
+  px(g, x, y + 10, 32, 68, t.metal);
+  px(g, x, y + 10, 32, 3, t.metalTop);
+  g.fillStyle(t.metal, 1);
+  g.fillCircle(x + 16, y + 12, 16);
+  g.fillStyle(t.metalTop, 1);
+  g.fillCircle(x + 16, y + 12, 12);
+  px(g, x + 6, y + 28, 20, 6, t.stoneDark, 0.8);
+  px(g, x + 6, y + 44, 20, 6, t.stoneDark, 0.8);
+  px(g, x + 12, y + 20, 8, 4, t.warm, 0.8);
+  px(g, x, y + 10, 3, 68, t.stoneDark, 0.6);
 }
 
 // --------------------------------------------------------------------- walls
 
 function drawWall(g: Phaser.GameObjects.Graphics, wall: Rect, t: Theme): void {
-  const horizontal = wall.w >= wall.h;
-  px(g, wall.x, wall.y, wall.w, wall.h, t.hedge);
-  px(g, wall.x, wall.y, wall.w, Math.min(10, wall.h), t.hedgeTop);
-  px(g, wall.x, wall.y + wall.h - 8, wall.w, 8, t.hedgeShade, 0.9);
+  px(g, wall.x, wall.y, wall.w, wall.h, t.bulk);
+  px(g, wall.x, wall.y, wall.w, Math.min(10, wall.h), t.bulkTop);
+  px(g, wall.x, wall.y + wall.h - 8, wall.w, 8, t.bulkShade, 0.9);
 
-  if (t.mechanical) {
-    // Steel: panel seams, rivets, and one cyan trim line along the top.
-    for (let x = wall.x; x < wall.x + wall.w; x += 40) {
-      px(g, x, wall.y, 1, wall.h, t.hedgeShade, 0.8);
-      px(g, x + 8, wall.y + 8, 2, 2, t.tuft, 0.8);
-      px(g, x + 8, wall.y + wall.h - 12, 2, 2, t.tuft, 0.6);
-    }
-    for (let y = wall.y; y < wall.y + wall.h; y += 40) {
-      px(g, wall.x, y, 1, 1 + 40, t.hedgeShade, 0.6);
-    }
-    px(g, wall.x, wall.y, wall.w, 2, t.hedgeTrim, 0.85);
-    return;
+  // Panel seams, rivets, and one lit trim line along the walkway edge.
+  for (let x = wall.x; x < wall.x + wall.w; x += 40) {
+    px(g, x, wall.y, 1, wall.h, t.bulkShade, 0.8);
+    px(g, x + 8, wall.y + 8, 2, 2, t.bolt, 0.8);
+    px(g, x + 8, wall.y + wall.h - 12, 2, 2, t.bolt, 0.6);
   }
+  for (let y = wall.y; y < wall.y + wall.h; y += 40) {
+    px(g, wall.x, y, wall.w, 1, t.bulkShade, 0.5);
+    px(g, wall.x + 8, y + 8, 2, 2, t.bolt, 0.5);
+  }
+  px(g, wall.x, wall.y, wall.w, 2, t.bulkTrim, 0.62);
 
-  if (horizontal) {
-    // Hedge: leaf blocks in rows, a lit top band, and a dark lip at the bottom.
-    for (let y = wall.y + 10; y < wall.y + wall.h - 10; y += 14) {
-      for (let x = wall.x; x < wall.x + wall.w; x += 18) {
-        const r = hash(x, y);
-        if (r > 0.62) px(g, x + 2, y, 7, 5, t.hedgeTop, 0.55);
-        else if (r < 0.3) px(g, x + 9, y + 4, 6, 4, t.hedgeShade, 0.55);
-      }
-    }
-    px(g, wall.x, wall.y + 8, wall.w, 3, t.hedgeTrim, t.mechanical ? 0.3 : 0.5);
-    px(g, wall.x, wall.y + wall.h - 6, wall.w, 6, t.hedgeTrim, t.mechanical ? 0.32 : 1);
-    return;
-  }
-
-  // Vertical hedge or gate pillar: stone columns, as tall as the wall gap.
-  if (wall.w <= 48) {
-    px(g, wall.x, wall.y, wall.w, wall.h, t.stone);
-    px(g, wall.x, wall.y, 6, wall.h, t.stoneLight);
-    px(g, wall.x + wall.w - 6, wall.y, 6, wall.h, t.stoneDark);
-    for (let y = wall.y + 20; y < wall.y + wall.h - 10; y += 48) {
-      px(g, wall.x + 6, y, wall.w - 12, 3, t.stoneDark, 0.6);
-      px(g, wall.x + 10, y + 8, 4, 4, t.stoneLight, 0.8);
-    }
-    return;
-  }
-  for (let y = wall.y; y < wall.y + wall.h; y += 24) {
-    px(g, wall.x + 10, y + 8, 8, 3, t.hedgeTop, 0.5);
-    px(g, wall.x + 18, y + 14, 6, 2, t.hedgeShade, 0.6);
+  // A short wall is a door pillar: give it a light strip so the gap reads as a door.
+  if (wall.w < 48 && wall.h > wall.w) {
+    px(g, wall.x + wall.w - 12, wall.y + 8, 3, wall.h - 16, t.bulkTrim, 0.5);
+    px(g, wall.x + 6, wall.y + 10, 2, wall.h - 20, t.stoneLight, 0.3);
   }
 }
 
-/** A signboard, so map text sits on cream instead of on grass. */
+/** A sign board: dark navy plate with a cyan edge, so map text sits on dark. */
 function drawSignBoard(g: Phaser.GameObjects.Graphics, x: number, y: number, t: Theme): void {
   const bx = x - 14;
   const by = y - 14;
   const bw = 404;
   const bh = 96;
-  px(g, bx + 4, by + 6, bw, bh, 0x000000, 0.18);
+  px(g, bx + 4, by + 6, bw, bh, 0x000000, 0.3);
   px(g, bx, by, bw, bh, t.board);
   g.lineStyle(3, t.boardEdge, 1);
   g.strokeRect(bx + 1.5, by + 1.5, bw - 3, bh - 3);
-  g.lineStyle(1, t.boardEdge, 0.45);
+  g.lineStyle(1, t.boardEdge, 0.4);
   g.strokeRect(bx + 7.5, by + 7.5, bw - 15, bh - 15);
-  // Two nails, because a board needs them.
-  px(g, bx + 10, by + bh - 10, 3, 3, t.boardEdge, 0.7);
-  px(g, bx + bw - 13, by + bh - 10, 3, 3, t.boardEdge, 0.7);
+  // Two bolts, because a plate needs them.
+  px(g, bx + 10, by + bh - 10, 3, 3, t.boardEdge, 0.8);
+  px(g, bx + bw - 13, by + bh - 10, 3, 3, t.boardEdge, 0.8);
 }
 
 // --------------------------------------------------------------------- props
@@ -520,15 +512,15 @@ export function drawDoor(g: Phaser.GameObjects.Graphics, rect: Rect, open: boole
   const frame = 7;
   // Frame around the opening, and a dark passage behind the leaves.
   px(g, rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4, t.stoneDark);
-  px(g, rect.x, rect.y, rect.w, rect.h, 0x1b2530);
-  px(g, rect.x + 2, rect.y + rect.h - 16, rect.w - 4, 12, 0x2b3a48, 0.9);
+  px(g, rect.x, rect.y, rect.w, rect.h, 0x0b1220);
+  px(g, rect.x + 2, rect.y + rect.h - 16, rect.w - 4, 12, t.stoneDark, 0.9);
 
   if (open) {
     // Leaves pulled into the frame; the way through is dark, with a lit sill.
     px(g, rect.x, rect.y, frame, rect.h, t.doorFrame);
     px(g, rect.x + rect.w - frame, rect.y, frame, rect.h, t.doorFrame);
-    px(g, rect.x + frame, rect.y, 3, rect.h, 0x0d141c);
-    px(g, rect.x + rect.w - frame - 3, rect.y, 3, rect.h, 0x0d141c);
+    px(g, rect.x + frame, rect.y, 3, rect.h, 0x05080f);
+    px(g, rect.x + rect.w - frame - 3, rect.y, 3, rect.h, 0x05080f);
     px(g, rect.x + frame + 3, rect.y + 8, rect.w - (frame + 3) * 2, 3, t.glow, 0.35);
     return;
   }
@@ -550,7 +542,7 @@ export function drawDoor(g: Phaser.GameObjects.Graphics, rect: Rect, open: boole
 export function drawPlate(g: Phaser.GameObjects.Graphics, rect: Rect, pressed: boolean, name: ThemeName): void {
   const t = themePalette(name);
   const light = pressed ? 0x8ff2c8 : t.glow;
-  px(g, rect.x + 4, rect.y + rect.h - 8, rect.w - 8, 8, 0x000000, 0.18);
+  px(g, rect.x + 4, rect.y + rect.h - 8, rect.w - 8, 8, 0x000000, 0.25);
   px(g, rect.x, rect.y, rect.w, rect.h, pressed ? 0x3f7a68 : t.stone);
   px(g, rect.x, rect.y, rect.w, 6, pressed ? 0x63b79c : t.stoneLight);
   px(g, rect.x, rect.y + rect.h - 8, rect.w, 8, t.stoneDark);
@@ -585,7 +577,7 @@ export function drawMachine(
   name: ThemeName,
 ): void {
   const t = themePalette(name);
-  px(g, rect.x + 4, rect.y + rect.h - 6, rect.w - 8, 8, 0x000000, 0.2);
+  px(g, rect.x + 4, rect.y + rect.h - 6, rect.w - 8, 8, 0x000000, 0.25);
   px(g, rect.x, rect.y, rect.w, rect.h, t.metal);
   px(g, rect.x, rect.y, rect.w, 6, t.metalTop);
   px(g, rect.x, rect.y + rect.h - 8, rect.w, 8, t.stoneDark);
@@ -625,8 +617,8 @@ export function drawMachine(
 export function drawExit(g: Phaser.GameObjects.Graphics, rect: Rect, done: boolean, name: ThemeName): void {
   const t = themePalette(name);
   const light = done ? 0x8ff2c8 : t.glow;
-  px(g, rect.x, rect.y, rect.w, rect.h, done ? 0x2b5a48 : 0x24303f);
-  px(g, rect.x, rect.y, rect.w, 6, done ? 0x4f9a7a : 0x3a4a5e);
+  px(g, rect.x, rect.y, rect.w, rect.h, done ? 0x2b5a48 : 0x1b2740);
+  px(g, rect.x, rect.y, rect.w, 6, done ? 0x4f9a7a : 0x2c3d5c);
   g.lineStyle(2, light, 0.9);
   g.strokeRect(rect.x + 1, rect.y + 1, rect.w - 2, rect.h - 2);
   // Three chevrons, the classic way out.
