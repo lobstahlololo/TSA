@@ -3,9 +3,10 @@
  * Owns: reusable draw helpers (cards, buttons, pills, sky, planet) and text style.
  * Does not own: layout. Each scene decides where its panels go.
  *
- * The language: deep space cards with one cyan edge and a soft shadow, big bright
- * lettering, and lit pixels for anything you can press. It reads at a glance on a
- * bright map, and it keeps the space mood of the story.
+ * The language: deep space cards with two cut corners, one cyan edge, a faint
+ * inner line, and a soft shadow. Big bright lettering, lit pixels for anything
+ * you can press, and a thin bracket at each corner of the screen so every
+ * screen reads as one console.
  */
 
 import type Phaser from 'phaser';
@@ -73,6 +74,109 @@ export function heading(
   });
 }
 
+// ---------------------------------------------------------------- shape tools
+
+/**
+ * Trace the card outline: a rectangle with the top-left and bottom-right
+ * corners cut on a 45 degree diagonal. Every card, chip, and button uses it.
+ */
+function chamferPath(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  cut: number,
+): void {
+  const c = Math.max(0, Math.min(cut, w / 2, h / 2));
+  g.beginPath();
+  g.moveTo(x + c, y);
+  g.lineTo(x + w, y);
+  g.lineTo(x + w, y + h - c);
+  g.lineTo(x + w - c, y + h);
+  g.lineTo(x, y + h);
+  g.lineTo(x, y + c);
+  g.closePath();
+}
+
+function chamferFill(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  cut: number,
+  color: number,
+  alpha: number,
+): void {
+  chamferPath(g, x, y, w, h, cut);
+  g.fillStyle(color, alpha);
+  g.fillPath();
+}
+
+function chamferStroke(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  cut: number,
+  color: number,
+  alpha: number,
+  width: number,
+): void {
+  chamferPath(g, x, y, w, h, cut);
+  g.lineStyle(width, color, alpha);
+  g.strokePath();
+}
+
+/** Thin horizontal lines inside a card, like a readout screen. */
+export function scanlines(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color = UI.paperLight,
+  alpha = 0.035,
+  gap = 4,
+): void {
+  if (w <= 0 || h <= 0) return;
+  g.fillStyle(color, alpha);
+  for (let row = y + 2; row < y + h; row += gap) {
+    g.fillRect(x, row, w, 1);
+  }
+}
+
+/** Small L brackets at the four corners of the screen. One per screen. */
+export function hudFrame(
+  g: Phaser.GameObjects.Graphics,
+  w: number,
+  h: number,
+  inset = 10,
+  color = UI.edge,
+  size = 22,
+): void {
+  const x0 = inset;
+  const y0 = inset;
+  const x1 = w - inset;
+  const y1 = h - inset;
+  g.lineStyle(2, color, 0.55);
+  g.lineBetween(x0, y0, x0 + size, y0);
+  g.lineBetween(x0, y0, x0, y0 + size);
+  g.lineBetween(x1, y0, x1 - size, y0);
+  g.lineBetween(x1, y0, x1, y0 + size);
+  g.lineBetween(x0, y1, x0 + size, y1);
+  g.lineBetween(x0, y1, x0, y1 - size);
+  g.lineBetween(x1, y1, x1 - size, y1);
+  g.lineBetween(x1, y1, x1, y1 - size);
+  g.fillStyle(UI.sunny, 0.9);
+  g.fillRect(x0 - 2, y0 - 2, 4, 4);
+  g.fillRect(x1 - 2, y0 - 2, 4, 4);
+  g.fillRect(x0 - 2, y1 - 2, 4, 4);
+  g.fillRect(x1 - 2, y1 - 2, 4, 4);
+}
+
 export interface PanelOptions {
   fill?: number;
   fillAlpha?: number;
@@ -80,17 +184,22 @@ export interface PanelOptions {
   edgeAlpha?: number;
   /** The thin bright line just inside the border. */
   inner?: boolean;
-  /** Short corner ticks, for the rare technical panel. */
+  /** Bright ticks on the two cut corners. */
   ticks?: boolean;
-  /** Corner radius. Cards use 16, chips use 10. */
-  radius?: number;
+  /** Size of the two cut corners. Cards use 14, chips use 8. */
+  cut?: number;
   /** The soft drop shadow that lifts a card off the map. */
   shadow?: boolean;
+  /** Faint readout lines across the fill. */
+  scan?: boolean;
+  /** A bright rail down the left edge, for a header or a live card. */
+  rail?: number;
 }
 
 /**
- * A card: navy fill, one cyan edge, a faint inner line, and a soft shadow.
- * Rounded on purpose. This is the one shape the whole interface uses.
+ * A card: navy fill, cut top-left and bottom-right corners, one cyan edge, a
+ * faint inner line, and a soft shadow. This is the one shape the whole
+ * interface uses. Pass a colour to `rail` for a thin accent down the left edge.
  */
 export function panel(
   g: Phaser.GameObjects.Graphics,
@@ -101,26 +210,52 @@ export function panel(
   options: PanelOptions = {},
 ): void {
   const edge = options.edge ?? UI.edge;
-  const radius = options.radius ?? 16;
+  const cut = options.cut ?? 14;
+  const fill = options.fill ?? UI.paper;
+  const fillAlpha = options.fillAlpha ?? 1;
+
   if (options.shadow !== false) {
-    g.fillStyle(UI.shadow, 0.22);
-    g.fillRoundedRect(x + 5, y + 6, w, h, radius);
+    chamferFill(g, x + 5, y + 7, w, h, cut, UI.shadow, 0.32);
   }
-  g.fillStyle(options.fill ?? UI.paper, options.fillAlpha ?? 1);
-  g.fillRoundedRect(x, y, w, h, radius);
-  g.lineStyle(4, edge, options.edgeAlpha ?? 1);
-  g.strokeRoundedRect(x + 2, y + 2, w - 4, h - 4, radius);
+  chamferFill(g, x, y, w, h, cut, fill, fillAlpha);
+
+  if (options.scan !== false) {
+    // Inset so the lines never touch the cut corners.
+    scanlines(g, x + cut + 4, y + 8, w - cut * 2 - 8, h - 16, UI.paperLight, 0.03, 5);
+  }
+
+  // A sheen across the top edge, like light on a glass screen.
+  g.fillStyle(UI.paperLight, 0.08);
+  g.fillRect(x + cut + 2, y + 3, w - cut - 6, 2);
+
+  if (options.rail !== undefined) {
+    g.fillStyle(options.rail, 0.95);
+    g.fillRect(x + 1, y + cut + 4, 4, Math.max(8, h - cut * 2 - 8));
+  }
+
+  chamferStroke(g, x + 1.5, y + 1.5, w - 3, h - 3, cut, edge, options.edgeAlpha ?? 1, 3);
+
   if (options.inner !== false) {
-    g.lineStyle(2, UI.paperLight, 0.3);
-    g.strokeRoundedRect(x + 8, y + 8, w - 16, h - 16, Math.max(4, radius - 6));
+    const inset = 8;
+    chamferStroke(
+      g,
+      x + inset,
+      y + inset,
+      w - inset * 2,
+      h - inset * 2,
+      Math.max(2, cut - 5),
+      UI.paperLight,
+      0.24,
+      1,
+    );
   }
+
   if (options.ticks) {
-    const t = 8;
     g.lineStyle(3, UI.sunny, 0.95);
-    g.lineBetween(x + 12, y + 2, x + 12 + t, y + 2);
-    g.lineBetween(x + 12, y + h - 2, x + 12 + t, y + h - 2);
-    g.lineBetween(x + w - 12, y + 2, x + w - 12 - t, y + 2);
-    g.lineBetween(x + w - 12, y + h - 2, x + w - 12 - t, y + h - 2);
+    g.lineBetween(x + cut, y + 1.5, x + cut + 14, y + 1.5);
+    g.lineBetween(x + 1.5, y + cut, x + 1.5, y + cut + 14);
+    g.lineBetween(x + w - 1.5, y + h - cut, x + w - 1.5, y + h - cut - 14);
+    g.lineBetween(x + w - cut, y + h - 1.5, x + w - cut - 14, y + h - 1.5);
   }
 }
 
@@ -133,17 +268,26 @@ export function brightBar(
   h: number,
   color = UI.sunny,
 ): void {
-  g.fillStyle(UI.shadow, 0.22);
-  g.fillRoundedRect(x + 3, y + 4, w, h, 12);
-  g.fillStyle(color, 1);
-  g.fillRoundedRect(x, y, w, h, 12);
-  g.fillStyle(0xffffff, 0.35);
-  g.fillRoundedRect(x + 5, y + 4, w - 10, Math.round(h * 0.34), 8);
-  g.lineStyle(3, UI.skyDeep, 1);
-  g.strokeRoundedRect(x + 1.5, y + 1.5, w - 3, h - 3, 12);
+  const cut = 12;
+  // A soft halo behind the bar, built from nested low-alpha shapes.
+  for (const grow of [14, 9, 4]) {
+    chamferFill(g, x - grow, y - grow * 0.6, w + grow * 2, h + grow * 1.2, cut + grow * 0.5, color, 0.045);
+  }
+  chamferFill(g, x + 4, y + 5, w, h, cut, UI.shadow, 0.3);
+  chamferFill(g, x, y, w, h, cut, color, 1);
+  // Top sheen and bottom shade, so the bar reads as raised.
+  g.fillStyle(0xffffff, 0.4);
+  g.fillRect(x + cut + 2, y + 4, w - cut * 2 - 4, Math.round(h * 0.24));
+  g.fillStyle(UI.skyDeep, 0.18);
+  g.fillRect(x + 4, y + h - 7, w - cut - 6, 4);
+  chamferStroke(g, x + 1.5, y + 1.5, w - 3, h - 3, cut, UI.skyDeep, 1, 3);
+  // Two bright ticks on the cut corners, matching the cards.
+  g.lineStyle(3, UI.skyDeep, 0.65);
+  g.lineBetween(x + cut, y + 1.5, x + cut + 12, y + 1.5);
+  g.lineBetween(x + w - cut, y + h - 1.5, x + w - cut - 12, y + h - 1.5);
 }
 
-/** A rounded track for a bar, so progress reads as a candy stripe. */
+/** A rounded segmented track for a bar, so progress reads at a glance. */
 export function pill(
   g: Phaser.GameObjects.Graphics,
   x: number,
@@ -155,11 +299,20 @@ export function pill(
 ): void {
   g.fillStyle(UI.track, 1);
   g.fillRoundedRect(x, y, w, h, h / 2);
-  g.lineStyle(2, UI.edge, 0.5);
+  g.lineStyle(2, UI.edge, 0.55);
   g.strokeRoundedRect(x + 1, y + 1, w - 2, h - 2, h / 2);
   if (ratio > 0) {
+    const filled = Math.max(h, (w - 4) * Math.min(1, ratio));
     g.fillStyle(fill, 1);
-    g.fillRoundedRect(x + 2, y + 2, Math.max(h, (w - 4) * Math.min(1, ratio)), h - 4, (h - 4) / 2);
+    g.fillRoundedRect(x + 2, y + 2, filled, h - 4, (h - 4) / 2);
+    // A lit cap at the head of the fill.
+    g.fillStyle(0xffffff, 0.3);
+    g.fillRoundedRect(x + 4, y + 3, Math.max(2, filled - 4), Math.max(1, (h - 6) * 0.4), 2);
+  }
+  // Segment marks, so a long bar can be read in pieces.
+  for (let tx = x + 16; tx < x + w - 6; tx += 16) {
+    g.fillStyle(UI.skyDeep, 0.45);
+    g.fillRect(tx, y + 2, 1, Math.max(1, h - 4));
   }
 }
 
@@ -172,10 +325,24 @@ export function chip(
   h: number,
   color = UI.sky,
 ): void {
-  g.fillStyle(color, 1);
-  g.fillRoundedRect(x, y, w, h, 8);
-  g.lineStyle(3, UI.edge, 1);
-  g.strokeRoundedRect(x + 1.5, y + 1.5, w - 3, h - 3, 8);
+  chamferFill(g, x, y, w, h, 8, color, 1);
+  chamferStroke(g, x + 1.5, y + 1.5, w - 3, h - 3, 8, UI.edge, 1, 2);
+  g.fillStyle(UI.paperLight, 0.12);
+  g.fillRect(x + 9, y + 3, Math.max(0, w - 18), 1);
+}
+
+/** A wide key-cap behind a control hint, so the keys read as pressable. */
+export function keyCap(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
+  chamferFill(g, x, y, w, h, 5, UI.paperAlt, 1);
+  chamferStroke(g, x + 1, y + 1, w - 2, h - 2, 5, UI.edgeSoft, 0.95, 2);
+  g.fillStyle(UI.paperLight, 0.16);
+  g.fillRect(x + 7, y + 3, Math.max(0, w - 14), 1);
 }
 
 /** Small deterministic random, so a backdrop is the same on every load. */

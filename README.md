@@ -4,8 +4,9 @@ Deep-space puzzle RPG, 2027 TSA Video Game Design entry.
 Repo: https://github.com/lobstahlololo/TSA
 Look: a spacecraft interior seen from above — riveted floor plates, a lit walkway
 between the doors, bulkheads, cable runs, crates and coolant tanks — with 16 × 24
-pixel sprites drawn at 2×. The interface is the same world: deep navy cards, one cyan
-edge, and one lit button (`ART_DIRECTION.md`).
+pixel sprites drawn at 2×. The interface is the same world: deep navy cards with cut
+corners, one cyan edge, segmented bars, a frame of corner brackets, and one lit button
+(`ART_DIRECTION.md`).
 This repository holds a **complete three-level playable slice**: recording, replay, ten
 puzzles, the alien town, a three-attribute progression layer, the captain's crew
 recordings, and two endings. Story and clues: `STORY.md`. Progression: `PROGRESSION.md`.

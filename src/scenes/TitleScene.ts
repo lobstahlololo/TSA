@@ -13,7 +13,7 @@
 
 import Phaser from 'phaser';
 import { SPACE, UI } from '../art/palette';
-import { brightBar, glow, heading, label, panel, starfield } from '../art/ui';
+import { brightBar, glow, heading, hudFrame, label, panel, starfield } from '../art/ui';
 import { profileFromSave, type SaveData } from '../core/save';
 import { CONTROL_HINTS } from '../data/keymap';
 import { FIRST_LEVEL, levelById } from '../data/levels';
@@ -225,7 +225,7 @@ export class TitleScene extends Phaser.Scene {
 
   private drawActions(save: SaveData | null, loaded: ReturnType<typeof readSave>): void {
     const g = this.add.graphics().setDepth(1);
-    panel(g, 356, 388, 568, 158, { fillAlpha: 0.97 });
+    panel(g, 356, 388, 568, 158, { fillAlpha: 0.97, ticks: true });
 
     const level = save ? levelById(save.levelId) : null;
     heading(this, 380, 404, save ? 'saved run' : 'no saved run', {
@@ -282,7 +282,8 @@ export class TitleScene extends Phaser.Scene {
 
   private drawControls(): void {
     // Controls sit on the hills, so they get their own card.
-    panel(this.add.graphics().setDepth(1), 96, 548, 1088, 116, { radius: 14 });
+    panel(this.add.graphics().setDepth(1), 96, 548, 1088, 116, { cut: 12 });
+    hudFrame(this.add.graphics().setDepth(4), VIEW_W, VIEW_H, 10);
 
     heading(this, 120, 560, 'controls  ·  esc pauses, then q returns here', {
       size: 11,

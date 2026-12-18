@@ -10,7 +10,7 @@
 
 import Phaser from 'phaser';
 import { UI } from '../art/palette';
-import { FONT, heading, label, panel } from '../art/ui';
+import { FONT, heading, label, panel, pill } from '../art/ui';
 import {
   ATTRIBUTES,
   ATTRIBUTE_INFO,
@@ -45,7 +45,11 @@ export class CharacterScene extends Phaser.Scene {
   create(): void {
     this.add.rectangle(0, 0, 1280, 720, 0x040814, 0.5).setOrigin(0, 0).setDepth(0);
     // A solid sheet, so no level text shows through the numbers.
-    panel(this.add.graphics().setDepth(1), 96, 24, 1088, 672, { fillAlpha: 0.98 });
+    panel(this.add.graphics().setDepth(1), 96, 24, 1088, 672, {
+      fillAlpha: 0.98,
+      cut: 20,
+      ticks: true,
+    });
     this.staticGfx = this.add.graphics().setDepth(1);
 
     heading(this, 120, 48, 'character sheet', { size: 12, color: UI.heading, spacing: 8 }).setDepth(2);
@@ -173,28 +177,41 @@ export class CharacterScene extends Phaser.Scene {
     g.lineStyle(1, UI.heading, 0.2);
     g.lineBetween(120, 124, 1160, 124);
 
-    // Experience bar: a square track, one bright fill.
+    // Experience bar: a segmented pill, one bright fill.
     const from = LEVEL_XP[level - 1] ?? 0;
     const to = next ?? from + 1;
     const ratio = next === null ? 1 : Math.max(0, Math.min(1, (profile.xp - from) / (to - from)));
-    g.fillStyle(UI.track, 1);
-    g.fillRoundedRect(120, 132, 1040, 10, 5);
-    g.fillStyle(UI.mint, 1);
-    g.fillRoundedRect(120, 132, Math.max(1040 * ratio, 10), 10, 5);
+    pill(g, 120, 131, 1040, 12, UI.mint, ratio);
 
     ATTRIBUTES.forEach((key, index) => {
       const info = ATTRIBUTE_INFO[key];
       const rank = rankOf(profile, key);
       const y = 162 + index * 104;
-      panel(g, 120, y, 1040, 92, { fillAlpha: 0.6, ticks: false });
+      panel(g, 120, y, 1040, 92, {
+        fillAlpha: 0.6,
+        cut: 12,
+        scan: false,
+        ticks: false,
+        rail: rank > 0 ? UI.heading : UI.edgeSoft,
+      });
 
+      // Rank pips: lit pips on the right, dark sockets for the ranks to come.
       for (let i = 0; i < MAX_RANK; i++) {
-        g.fillStyle(i < rank ? UI.heading : 0x24334f, 1);
-        g.fillRoundedRect(980 + i * 40, y + 22, 30, 10, 5);
-        g.lineStyle(2, UI.edge, 0.5);
+        const px = 952 + i * 44;
+        if (i < rank) {
+          g.fillStyle(UI.sunny, 0.18);
+          g.fillRoundedRect(px - 4, y + 18, 38, 18, 8);
+          g.fillStyle(UI.sunny, 1);
+          g.fillRoundedRect(px, y + 22, 30, 10, 5);
+          g.fillStyle(0xffffff, 0.45);
+          g.fillRoundedRect(px + 3, y + 24, 24, 3, 2);
+        } else {
+          g.fillStyle(0x1a2942, 1);
+          g.fillRoundedRect(px, y + 22, 30, 10, 5);
+          g.lineStyle(2, UI.edgeSoft, 0.9);
+          g.strokeRoundedRect(px, y + 22, 30, 10, 5);
+        }
       }
-      g.lineStyle(1, UI.heading, 0.35);
-      g.strokeRect(980.5, y + 22.5, 30, 8);
 
       const line = this.rowTexts[index];
       line.setPosition(144, y + 16);

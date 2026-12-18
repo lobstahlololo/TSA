@@ -9,7 +9,7 @@
 
 import Phaser from 'phaser';
 import { UI } from '../art/palette';
-import { FONT, panel } from '../art/ui';
+import { FONT, chip, panel } from '../art/ui';
 import { ATTRIBUTE_INFO } from '../core/profile';
 import { session } from '../systems/session';
 
@@ -18,6 +18,7 @@ export class DialogueScene extends Phaser.Scene {
   private roleText!: Phaser.GameObjects.Text;
   private bodyText!: Phaser.GameObjects.Text;
   private optionTexts: Phaser.GameObjects.Text[] = [];
+  private optionGfx!: Phaser.GameObjects.Graphics;
   private hintText!: Phaser.GameObjects.Text;
 
   constructor() {
@@ -28,15 +29,18 @@ export class DialogueScene extends Phaser.Scene {
     this.add.rectangle(0, 0, 1280, 720, 0x040814, 0.35).setOrigin(0, 0).setDepth(0);
 
     const g = this.add.graphics().setDepth(1);
-    panel(g, 140, 322, 1000, 356, { fillAlpha: 0.97 });
-    g.lineStyle(1, UI.heading, 0.22);
-    g.lineBetween(160, 402, 1120, 402);
-    // A tick beside the speaker's name: the panel's only ornament.
-    g.fillStyle(UI.heading, 0.9);
-    g.fillRect(148, 346, 3, 18);
+    panel(g, 140, 322, 1000, 356, { fillAlpha: 0.97, cut: 18, ticks: true });
+    g.lineStyle(1, UI.edgeSoft, 0.8);
+    g.lineBetween(164, 398, 1116, 398);
+    // A lit name plate behind the speaker. The role tag is sized to its text
+    // on each render, beside it on the right.
+    chip(g, 156, 338, 320, 34, UI.sky);
+    g.fillStyle(UI.sunny, 0.95);
+    g.fillRect(156, 346, 4, 18);
+    this.optionGfx = this.add.graphics().setDepth(1);
 
     this.nameText = this.add
-      .text(164, 344, '', {
+      .text(176, 345, '', {
         fontFamily: FONT,
         fontSize: '19px',
         color: '#e9f4ff',
@@ -44,7 +48,7 @@ export class DialogueScene extends Phaser.Scene {
       })
       .setDepth(2);
     this.roleText = this.add
-      .text(1116, 350, '', {
+      .text(1104, 350, '', {
         fontFamily: FONT,
         fontSize: '11px',
         color: '#9fb6d8',
@@ -67,7 +71,7 @@ export class DialogueScene extends Phaser.Scene {
     for (let i = 0; i < 8; i++) {
       this.optionTexts.push(
         this.add
-          .text(164, 502 + i * 21, '', {
+          .text(168, 499 + i * 21, '', {
             fontFamily: FONT,
             fontSize: '14px',
             color: '#9fb6d8',
@@ -78,7 +82,7 @@ export class DialogueScene extends Phaser.Scene {
     }
 
     this.hintText = this.add
-      .text(1116, 652, '1–8 choose    ESC leave', {
+      .text(1116, 654, '1–8 choose    ESC leave', {
         fontFamily: FONT,
         fontSize: '10px',
         color: '#64789e',
@@ -116,9 +120,21 @@ export class DialogueScene extends Phaser.Scene {
 
     this.bodyText.setText(dialogue.text || 'Choose what to say.');
 
+    // One row plate per choice, with a lit tick on every open choice.
+    const og = this.optionGfx;
+    og.clear();
+    const roleWidth = Math.round(this.roleText.width) + 28;
+    chip(og, 1116 - roleWidth, 340, roleWidth, 30, UI.paperAlt);
     dialogue.options.forEach((option, index) => {
       const line = this.optionTexts[index];
       if (!line) return;
+      const y = 496 + index * 21;
+      og.fillStyle(index % 2 === 0 ? UI.paperAlt : UI.sky, 0.66);
+      og.fillRoundedRect(152, y, 976, 20, 4);
+      if (!option.locked) {
+        og.fillStyle(UI.sunny, 0.9);
+        og.fillRect(152, y + 4, 3, 12);
+      }
       if (option.locked) {
         line.setText(`${index + 1}  ${option.label}  —  ${option.reason ?? 'locked'}`);
         line.setColor('#64789e');

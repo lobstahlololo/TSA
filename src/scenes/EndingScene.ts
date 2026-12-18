@@ -12,7 +12,7 @@
 
 import Phaser from 'phaser';
 import { UI } from '../art/palette';
-import { FONT, glow, heading, label, panel, starfield } from '../art/ui';
+import { FONT, glow, heading, label, panel, planetArc, starfield } from '../art/ui';
 import { createProfile } from '../core/profile';
 import { endingText } from '../data/story';
 import { clearSave } from '../systems/saveStore';
@@ -45,8 +45,14 @@ export class EndingScene extends Phaser.Scene {
     glow(g, 760, 260, 340, 0x10313f, 0.36, 22);
     glow(g, trueEnding ? 980 : 320, 700, 340, trueEnding ? 0x4a3a1a : 0x14233f, 0.28, 22);
     starfield(g, 1280, 720, trueEnding ? 160 : 90, trueEnding ? 21 : 5);
+    // A world below the card: cool blue for the escape, gold for the true end.
+    planetArc(g, trueEnding ? 1180 : 100, 1080, 440, 720, 4, trueEnding ? UI.sunny : UI.coral);
 
-    panel(this.add.graphics().setDepth(1), 140, 84, 1000, 552, { fillAlpha: 1 });
+    panel(this.add.graphics().setDepth(1), 140, 84, 1000, 552, {
+      fillAlpha: 1,
+      cut: 20,
+      ticks: true,
+    });
 
     heading(this, 640, 118, ending.kicker, { size: 12, color: UI.heading, spacing: 6 })
       .setOrigin(0.5, 0)

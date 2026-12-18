@@ -11,9 +11,10 @@
  * `D` deep shade and boots, `V` visor dark, `T` visor light, `g` glint,
  * `C` badge or eye light.
  *
- * The reference look: a chunky astronaut, near-white suit, dark outline on every
- * edge, one bright visor, and a single accent colour. Light comes from the upper
- * right, so the right side of each form is the highlight and the left is shade.
+ * Three skins, one grid: the courier in a near-white suit with a life pack,
+ * the crew in a lavender coat with a centre seam, and the town folk in a
+ * mantle and robe with two lit eyes. Light comes from the upper right, so the
+ * right side of each form is the highlight and the left is shade.
  */
 
 import type Phaser from 'phaser';
@@ -25,33 +26,35 @@ export const ACTOR_H = 24;
 export type ActorLook = 'player' | 'crew' | 'npc';
 export type ActorDir = 'front' | 'east';
 
+/** Courier: rounded helmet, three-row visor, shoulder pads, belt, knee boots. */
 const PLAYER_FRONT = [
-  '...##########...',
-  '..#LLLLLLLLLL#..',
+  '....########....',
+  '...#LLLLLLLL#...',
   '..#LLWWWWWWLL#..',
-  '..#GWWWWWWWWL#..',
-  '..#GVTTTTTTVL#..',
-  '..#GVggTTTTVL#..',
-  '..#GVTTTTTTVL#..',
-  '..#GVVVVVVVVL#..',
-  '..#GGWWWWWWLL#..',
+  '..#LWWWWWWWWG#..',
+  '..#LWTTTTTTWG#..',
+  '..#LWggTTTTWG#..',
+  '..#LWTTTTTTWG#..',
+  '..#LWWVVVVWWG#..',
+  '..#GGWWWWWWGG#..',
   '..############..',
-  '.#GWWWWWWWWWWL#.',
-  '.#GWWWWCCWWWWL#.',
-  '.#GWWWWCCWWWWL#.',
-  '.#GWWWWWWWWWWL#.',
-  '.#GWWWWWWWWWWL#.',
-  '.#GDDDDDDDDDDL#.',
-  '.#GWWWWWWWWWWL#.',
-  '...#WWW##WWW#...',
-  '...#WWW##WWW#...',
-  '...#WWW##WWW#...',
-  '...#DDD##DDD#...',
-  '...#DDD##DDD#...',
-  '...#DDD##DDD#...',
+  '.#DGGWWWWWWLLL#.',
+  '.#DGWWWCCWWWLL#.',
+  '.#DGWWWCCWWWLL#.',
+  '.#DGWWWWWWWWLL#.',
+  '.#DGWWWWWWWWLL#.',
+  '.#DDDDDCCDDDLL#.',
+  '..#GGWWWWWWLL#..',
+  '...#GWW##WWL#...',
+  '...#GWW##WWL#...',
+  '...#GWW##WWL#...',
+  '...#GDD##DDL#...',
+  '...#GDD##DDL#...',
+  '...#GDD##DDL#...',
   '....###..###....',
 ];
 
+/** The same courier from the side, with the life pack behind the shoulder. */
 const PLAYER_EAST = [
   '...##########...',
   '..#LLLLLLLLLL#..',
@@ -67,18 +70,19 @@ const PLAYER_EAST = [
   '.##DGWWWCWWWL#..',
   '.##DGWWWCWWWL#..',
   '.##DGWWWWWWWL#..',
-  '.##DGWWWWWWWL#..',
-  '.##DGGDDDDDDL#..',
-  '.##DGWWWWWWWL#..',
-  '...#WWW##WWW#...',
-  '...#WWW##WWW#...',
-  '...#WWW##WWW#...',
-  '...#DDD##DDD#...',
-  '...#DDD##DDD#...',
-  '...#DDD##DDD#...',
+  '.##DGGWWWWWWL#..',
+  '.##DDDDCCDDDL#..',
+  '..#GGWWWWWWWL#..',
+  '...#GWW##WWL#...',
+  '...#GWW##WWL#...',
+  '...#GWW##WWL#...',
+  '...#GDD##DDL#...',
+  '...#GDD##DDL#...',
+  '...#GDD##DDL#...',
   '....###..###....',
 ];
 
+/** Crew: lavender coat, deep centre seam, one mint badge on the belt. */
 const CREW_FRONT = [
   '...##########...',
   '..#LLLLLLLLLL#..',
@@ -90,22 +94,23 @@ const CREW_FRONT = [
   '..#GVVVVVVVVL#..',
   '..#GGWWWWWWLL#..',
   '..############..',
-  '..#GWWWWWWWWL#..',
-  '..#GWWDWWWWWL#..',
-  '..#GWWDDWWWWL#..',
-  '..#GWWDWWWWWL#..',
-  '..#GWWWWWWWWL#..',
-  '..#GDDDDDDDDL#..',
-  '..#GWWWWWWWWL#..',
-  '...#WWW##WWW#...',
-  '...#WWW##WWW#...',
-  '...#WWW##WWW#...',
-  '...#DDD##DDD#...',
-  '...#DDD##DDD#...',
-  '...#DDD##DDD#...',
+  '.#GGGWWWWWWLLL#.',
+  '.#DGWWWDWWWWLL#.',
+  '.#DGWWWDWWWWLL#.',
+  '.#DGWWWDWWWWLL#.',
+  '.#DGWWWDWWWWLL#.',
+  '.#DDDDDCDDDDLL#.',
+  '..#GGWWWWWWLL#..',
+  '...#GWW##WWL#...',
+  '...#GWW##WWL#...',
+  '...#GWW##WWL#...',
+  '...#GDD##DDL#...',
+  '...#GDD##DDL#...',
+  '...#GDD##DDL#...',
   '....###..###....',
 ];
 
+/** Town folk: two antennae, two lit eyes, a mantle, and a robe that widens. */
 const NPC_FRONT = [
   '..CC........CC..',
   '...#........#...',
@@ -114,23 +119,23 @@ const NPC_FRONT = [
   '..#GWWWWWWWWL#..',
   '..#GWCCWWCCWL#..',
   '..#GWWWWWWWWL#..',
-  '..#GWWWWWWWWL#..',
   '..#GGWWWWWWLL#..',
+  '.#DDGWWWWWWWLL#.',
+  '.#DGWWWWWWWWLL#.',
+  '.#DGWWCCWWWWLL#.',
+  '.#DGWWWWWWWWLL#.',
+  '.#DGWWWWWWWWLL#.',
   '..#GWWWWWWWWL#..',
-  '..#GWWWWWWWWL#..',
-  '..#GWCCWWWWWL#..',
-  '..#GWWWWWWWWL#..',
-  '..#GWWWWWWWWL#..',
-  '..#GDDDDDDDDL#..',
-  '..#GWWWWWWWWL#..',
-  '.#GWWWWWWWWWWL#.',
-  '.#GWWWWWWWWWWL#.',
-  '.#DWWWWWWWWWWG#.',
-  '.#DWWWWWWWWWWG#.',
-  '.#DDDDDDDDDDDD#.',
+  '.#DGWWWWWWWWLL#.',
+  '.#DGWWWWWWWWLL#.',
+  '.#DGWWWWWWWWLL#.',
+  '.#DGGWWWWWWGLL#.',
+  '.#DGWWWWWWWWLL#.',
+  '.#DGGWWWWWWGLL#.',
+  '.#DGWWWWWWWWLL#.',
+  '.#DDDDDDDDDDLL#.',
   '..############..',
   '..####..####....',
-  '................',
 ];
 
 type Roles = Record<string, number>;

@@ -199,9 +199,9 @@ It stays in the same world as the story, and it reads over the bright map.
 
 Sprites are authored as string grids in `src/art/actors.ts`: 16 characters wide, 24 rows tall, one character per pixel. A role letter picks a colour, so a sprite can be recoloured without redrawing it.
 
-- **Player.** 16 × 24. Round helmet, bright cyan visor three pixels tall with a 2 px glint, near-white suit, lavender badge, wide shoulders, dark boots. Light from the upper right: the right column is the highlight, the left column is shade.
-- **Crew (holograms only).** 16 × 24, same grid, lavender suit and a darker coat seam, so they read as crew and never as the player.
-- **Town people.** 16 × 24. Two antennae with lit knobs, two eye lights, a robe that widens to the hem. The body colour comes from the level file, so each person has their own colour and one silhouette.
+- **Player.** 16 × 24. Round helmet, bright cyan visor three pixels tall with a 2 px glint, near-white suit with shoulder shade, a lavender chest badge and belt buckle, knee boots, and a life pack behind the shoulder in the side view. Light from the upper right: the right column is the highlight, the left column is shade.
+- **Crew (holograms only).** 16 × 24, same grid, a lavender coat with a deep centre seam and one mint badge on the belt, so they read as crew and never as the player.
+- **Town people.** 16 × 24. Two antennae with lit knobs, two eye lights, a dark mantle over a robe that widens to the hem, and a deep trim band at the bottom. The body colour comes from the level file, so each person has their own colour and one silhouette.
 - **Rule:** every edge is a 1 px dark outline, so a sprite reads on any floor. No character is more than 5 colours plus outline. Faces are not drawn. Pose and visor carry emotion.
 
 ## 6. Animation specification
@@ -270,19 +270,23 @@ Rules:
 
 ## 9. Interface styling
 
-The interface is the same world as the story: deep space panels, one cyan line,
-lit pixels for anything you can press. It is warm and simple to read, but it is
-never a sunny meadow — the player is on a ship, not on a farm.
+The interface is the same world as the story: a ship console on deep space,
+cyan edges, lit pixels for anything you can press. One shape language holds
+every screen together.
 
-- **One card shape.** Navy fill, 4 px cyan edge, a faint bright inner line, and a soft shadow. Radius 16 for menus and 14 for the HUD. Every screen uses it.
-- **One pressable shape.** A lit cyan bar with an almost-black label. One per screen at most.
+- **One card shape.** Navy fill with the top-left and bottom-right corners cut at 45°, a 3 px cyan edge, a faint bright inner line, a light sheen on the top edge, faint readout lines (`scanlines()`), and a soft shadow. Cards use a cut of 14 to 20 px; chips use 8. A thin accent rail down the left edge marks a live card (recording, a hologram in use, a point to spend).
+- **One pressable shape.** A lit cyan bar with two cut corners, a soft halo of nested low-alpha shapes, a top sheen, and an almost-black label. One per screen at most.
+- **Key caps.** Pause rows and dialogue tags sit in a chamfered key cap or tag chip, sized to their text.
+- **Screen frame.** The title screen has small L brackets with lit dots at the four corners (`hudFrame()`), so it reads as one console. Overlays do not repeat it.
 - **Colour has meaning.** Cyan for structure and the main action, mint for progress, coral for the other ending, red for recording only.
 - **Text is light on dark.** Body `#E9F4FF`, secondary `#9FB6D8`. No text smaller than 10 px, and 14 px for anything you must read.
 - **On the map, text carries a halo.** Labels get a stroke; the room name and the level name sit on small dark chips.
-- **Bars are pills.** A rounded track and a rounded fill, so progress reads at a glance.
+- **Bars are segmented pills.** A rounded track, a rounded lit fill with a cap highlight, and a tick every 16 px.
+- **HUD cards and floating plates.** The HUD draws three cut-corner cards with a live accent rail. The prompt, the notice, the story line, and the cleared banner each get a dark cut-corner plate sized to their text, so words never sit bare on the deck.
+- **Overlays.** Dialogue uses a lit name plate, a role tag sized to its text, and one row plate per choice with a lit tick on every open choice. The character sheet uses one card per attribute with lit rank pips. Pause uses key caps. The ending adds a stepped planet arc below the card; gold for the true end, coral for the escape.
 - **Space is drawn softly.** Nebulae are nested low-alpha circles (`glow()`), never flat discs, and a planet in the background is a soft haze, never a hard edge.
 - HUD anchors: recorder top-left, hologram top-right, character bottom-left, prompt above the player, story line low centre.
-- Banned: paper or sunny-meadow screens, hard-edged nebula discs, thin hairlines on their own, tiny grey labels, and more than three cards on screen at once.
+- Banned: paper or sunny-meadow screens, hard-edged nebula discs, thin hairlines on their own, tiny grey labels, rounded cartoon cards, and more than three cards on screen at once.
 
 ## 10. Asset naming
 

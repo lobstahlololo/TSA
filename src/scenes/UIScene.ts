@@ -9,7 +9,7 @@
 
 import Phaser from 'phaser';
 import { UI } from '../art/palette';
-import { FONT, panel, pill } from '../art/ui';
+import { FONT, chip, panel, pill } from '../art/ui';
 import { TICK_MS } from '../core/constants';
 import { LEVEL_XP, levelForXp, pointsAvailable, rankOf } from '../core/profile';
 import { CODE_FRAGMENTS, codeFragmentsHeld } from '../core/story';
@@ -138,8 +138,6 @@ export class UIScene extends Phaser.Scene {
     if (!sim) return;
     const state = sim.state;
 
-    this.drawPanels();
-
     // Character strip
     const profile = state.profile;
     const level = levelForXp(profile.xp);
@@ -266,17 +264,50 @@ export class UIScene extends Phaser.Scene {
     } else {
       this.doneText.setVisible(false);
     }
+
+    this.drawPanels();
   }
 
-  /** Three cards: recorder, hologram, character. Deep navy, one cyan edge. */
+  /**
+   * Three cards and the floating strips, drawn last so they track the text.
+   * Deep navy, two cut corners, one cyan edge, and a rail that lights up when
+   * that card has something live to say.
+   */
   private drawPanels(): void {
     const g = this.panel;
     g.clear();
-    const boxes: [number, number, number, number][] = [
-      [24, 18, 300, 70],
-      [956, 18, 300, 70],
-      [24, 588, 384, 80],
+    const sim = session.sim;
+    if (!sim) return;
+    const state = sim.state;
+    const boxes: [number, number, number, number, number][] = [
+      [24, 18, 300, 70, sim.isRecording ? UI.danger : UI.edgeSoft],
+      [956, 18, 300, 70, state.holograms.length > 0 ? UI.heading : UI.edgeSoft],
+      [24, 588, 384, 80, pointsAvailable(state.profile) > 0 ? UI.mint : UI.edgeSoft],
     ];
-    for (const [x, y, w, h] of boxes) panel(g, x, y, w, h, { radius: 14 });
+    for (const [x, y, w, h, rail] of boxes) panel(g, x, y, w, h, { cut: 12, rail });
+
+    // Prompt: a dark plate behind the words, so they read over any deck.
+    if (this.promptText.visible) {
+      const w = Math.max(180, Math.round(this.promptText.width) + 48);
+      chip(g, 640 - w / 2, 78, w, 36, UI.paper);
+    }
+
+    // Notices sit just under the prompt, in a thinner strip.
+    if (this.noticeText.visible) {
+      const w = Math.max(160, Math.round(this.noticeText.width) + 36);
+      chip(g, 640 - w / 2, 118, w, 26, UI.paperAlt);
+    }
+
+    // Story line: one quiet strip low on the screen.
+    if (this.subtitleText.visible) {
+      const w = Math.min(920, Math.round(this.subtitleText.width) + 56);
+      const h = Math.round(this.subtitleText.height) + 18;
+      chip(g, 640 - w / 2, 566 - h, w, h, UI.paper);
+    }
+
+    // Level cleared: a wide lit plate behind the banner.
+    if (this.doneText.visible) {
+      chip(g, 400, 260, 480, 80, UI.paper);
+    }
   }
 }

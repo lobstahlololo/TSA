@@ -6,7 +6,7 @@
 
 import Phaser from 'phaser';
 import { UI } from '../art/palette';
-import { heading, label, panel } from '../art/ui';
+import { heading, keyCap, label, panel } from '../art/ui';
 import { roomAt } from '../core/world';
 import { writeSave } from '../systems/saveStore';
 import { session } from '../systems/session';
@@ -25,15 +25,15 @@ export class PauseScene extends Phaser.Scene {
   create(): void {
     this.add.rectangle(0, 0, 1280, 720, 0x040814, 0.45).setOrigin(0, 0).setDepth(0);
     const g = this.add.graphics().setDepth(1);
-    panel(g, 440, 226, 400, 268);
-    g.lineStyle(1, UI.heading, 0.22);
-    g.lineBetween(464, 292, 816, 292);
-    g.lineBetween(464, 452, 816, 452);
+    panel(g, 440, 226, 400, 268, { ticks: true, cut: 18 });
+    g.lineStyle(1, UI.edgeSoft, 0.8);
+    g.lineBetween(464, 296, 816, 296);
+    g.lineBetween(464, 450, 816, 450);
 
-    heading(this, 640, 250, 'paused', { size: 13, color: UI.heading, spacing: 12 })
+    heading(this, 640, 246, 'paused', { size: 13, color: UI.heading, spacing: 12 })
       .setOrigin(0.5, 0)
       .setDepth(2);
-    label(this, 640, 306, 'DEEP SPACE · HOLOGRAM PUZZLE STORY', {
+    label(this, 640, 274, 'DEEP SPACE · HOLOGRAM PUZZLE STORY', {
       size: 11,
       color: UI.inkSoft,
       spacing: 4,
@@ -42,9 +42,12 @@ export class PauseScene extends Phaser.Scene {
       .setDepth(2);
 
     KEYS.forEach(([key, action], index) => {
-      const y = 332 + index * 34;
-      label(this, 480, y, key, { size: 15, color: UI.mintDeep, spacing: 4 }).setDepth(2);
-      label(this, 560, y, action, { size: 14, color: UI.ink, spacing: 2 }).setDepth(2);
+      const y = 314 + index * 40;
+      keyCap(g, 474, y - 4, 76, 30);
+      label(this, 512, y + 2, key, { size: 15, color: UI.mintDeep, spacing: 3 })
+        .setOrigin(0.5, 0)
+        .setDepth(2);
+      label(this, 572, y + 3, action, { size: 14, color: UI.ink, spacing: 2 }).setDepth(2);
     });
 
     label(this, 640, 464, 'progress is saved when you enter a room', {

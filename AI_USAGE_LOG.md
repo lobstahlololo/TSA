@@ -593,3 +593,60 @@ town; only its floor is a deck now, so the text and the art need a team decision
 **Human review:** _pending — team to say if all three decks should be ship interior._
 
 **Kept:** _pending._
+
+### 2026-12-17 — Buffy (Freebuff) — Session 15: interface overhaul and new character skins
+
+**Asked:** "overhaul the ui and skins".
+
+**Produced:**
+- `src/art/ui.ts` — rewritten draw helpers. Cards now have cut top-left and
+  bottom-right corners, a top sheen, faint readout lines, corner ticks, and a
+  coloured left rail for a live card. Buttons got a nested low-alpha halo and a
+  sheen band. Bars are segmented pills. Chips are cut-corner tags. New helpers:
+  `scanlines()`, `hudFrame()`, `keyCap()`.
+- `src/art/actors.ts` — all three sprite skins redrawn on the same 16 x 24 grid.
+  Player: rounded helmet, shoulder shade, chest badge, belt buckle, knee boots,
+  and a life pack behind the shoulder in the side view. Crew: coat with a deep
+  centre seam and a mint belt badge. Town folk: dark mantle, robe with a trim
+  hem, two flat eye lights.
+- `src/scenes/UIScene.ts` — live accent rails on the three HUD cards, and dark
+  cut-corner plates behind the prompt, notices, the story line, and the cleared
+  banner.
+- `src/scenes/TitleScene.ts`, `DialogueScene.ts`, `CharacterScene.ts`,
+  `PauseScene.ts`, `EndingScene.ts` — new card options, lit name plate and sized
+  role tag plus choice row plates in dialogue, pip sockets and segmented XP bar
+  on the sheet, key caps in pause, screen brackets on the title, and a stepped
+  planet arc under the ending card.
+- `ART_DIRECTION.md` §5 and §9, `README.md` look line — updated to match.
+
+**Design decisions, made on purpose:**
+1. **Overhaul the visual language, not the palette.** The deep navy, one cyan,
+   and mint/coral meanings stay. Only the shapes and depth change, so every
+   screen still reads as one console.
+2. **Cut corners instead of round corners.** One shape across cards, chips,
+   buttons, and key caps. It reads technical and still friendly.
+3. **Skins means the character art.** No skin-picker system was added; the
+   player, crew, and town folk sprites were redrawn, and the style frames use
+   the same sprites.
+
+**Bugs the AI wrote and then had to fix:**
+1. **The dialogue role tag was too short.** "LAMP KEEPER" ran past its chip.
+   The chip is now sized to the text on every render.
+2. **Pause text overlapped the first key cap.** The subtitle and key rows were
+   re-spaced inside the card.
+3. **The ending planet read as noise.** The first arc was mostly hidden behind
+   the card. It was moved down so a clean limb shows below the card.
+
+**Verification actually run:** `tsc --noEmit` clean; 110 unit tests pass;
+`npm run build` passes; `qa-story`, `qa-rpg`, `qa-levels` pass with no page or
+console errors; `qa-styleframes` captures with no console errors. Screenshots
+viewed: `qa/ui-title.png`, `qa/ui-hud.png`, `qa/ui-pause.png`, `qa/rpg-dialogue.png`,
+`qa/rpg-character.png`, `qa/rpg-hud.png`, `qa/story-subtitle.png`,
+`qa/ending-preserve.png`, `qa/ending-escape.png`, `qa/style-ship.png`.
+
+**Not done, stated plainly:** no human playtest. The default monospace font is
+still the system font; no bitmap font was added.
+
+**Human review:** _pending — team to approve the cut-corner interface and the new sprites._
+
+**Kept:** _pending._
