@@ -29,11 +29,13 @@ A deep-space puzzle RPG. The player crashes on an alien planet, finds an abandon
 | Ending A | Escape alone. |
 | Ending B | Find a way to save the holograms. |
 
-**Implemented in the slice:** the crew are Captain Iri, Sol, and Nao; the town is
-Mora, Odd, Ulla, and Vex; the endings are "The Fast Way Home" and "The Lantern".
-Detailed scenes, clues, voices, and the foreshadowing rules are in `STORY.md`,
-which the team should review and approve. A third "false" ending is written for
-but deliberately not implemented (`STORY.md` §8.3).
+**Implemented in the slice:** the world is Vesper and the town is Lamplight; the
+Earth ship is the Halcyon, whose launch lies wrecked on the crash site; the crew
+are Captain Iri, Sol, and Nao; the town is Mora, Odd, Ulla, Vex, and Bryn the
+ferry pilot; the endings are "The Fast Way Home" and "The Lantern". Detailed
+scenes, clues, voices, and the foreshadowing rules are in `STORY.md`, which the
+team should review and approve. A third "false" ending is written for but
+deliberately not implemented (`STORY.md` §8.3).
 
 Supporting systems spec (loop, controls, stats, puzzle primitives): `GAMEPLAY_SYSTEMS.md`. That file proposes mechanics but cannot define story. Anything there that touches canon needs a team vote.
 

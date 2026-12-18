@@ -18,7 +18,7 @@
 
 No test exists just to raise a number. Each one below protects a specific failure.
 
-## 2. Unit tests (131)
+## 2. Unit tests (132)
 
 | File | Tests | Protects against |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ No test exists just to raise a number. Each one below protects a specific failur
 | `test/puzzles.test.ts` | 31 | Every designed puzzle: one intended solution, plus the shortcut that must fail |
 | `test/progression.test.ts` | 16 | XP and points, every rank effect against the real sim, the shop, dialogue locks, a reset paying twice |
 | `test/builds.test.ts` | 6 | The story staying completable with five builds, to the true ending, and the town paying enough without grinding |
-| `test/story.test.ts` | 14 | Clue grants and branch tracking, beat timing, ending conditions, the two-press bad ending, the true ending and its stall, ending text variants |
+| `test/story.test.ts` | 15 | Clue grants and branch tracking, dialogue length limits, beat timing, ending conditions, the two-press bad ending, the true ending and its stall, ending text variants |
 | `test/save.test.ts` | 10 | A save losing or inventing character data, a wrong version, a missing deck, a damaged file, and a save that cannot reach the true ending after a load |
 | `test/boundary.test.ts` | 3 | Game rules leaking into Phaser code or scenes |
 

@@ -8,93 +8,96 @@
 ## 1. Tone
 
 Quiet science fiction. Warm, dry, a little sad. No combat, no gore, no threat of
-violence. The danger already happened before the game starts: a crash, a failed
-drive, a crew that ran out of time. The player arrives after the disaster, not
-during it.
+violence. The danger already happened before the game starts: a drive failed, a
+crew ran out of air, a rescue never came. The player arrives forty years late.
 
 The camera is the only loud thing in the game.
 
-## 2. The story the player meets
+## 2. The facts (concrete canon)
 
-| Place | What the player learns | How |
-| --- | --- | --- |
-| Wake Deck | You crashed. You are a courier with a package and a message home. | Your own pod log, played back as a recording you can talk to. |
-| Camera Bay | A recording can stand where you cannot. | A sign and the p112 plate. |
-| Signature Hall | A plate reads a *memory signature*, not a body. A crew recording called Sol is still talking here. | p113; Sol's echo. |
-| Twin Lock | The crew expected a pilot. | A one-line story beat after p114. |
-| Relay Ridge | Sol built the ridge mast to listen for a courier pod. | rr1–rr3, Sol's relay log, the ridge clues. |
-| Lamplighter Lane | The town keeps a lane lit because Sol asked it to. | The lamp, Mora, and a beat after p121. |
-| Glass Hall | Nao reacts to a puzzle she should not know about. | p122 and Nao's glass log. |
-| Archive | The crew said "kept", never "recording". The spanner and the phrase are here. | p123, Ulla, the archive beat. |
-| Ferry Dock | The dock was built around the ship's old gantry. | fd1–fd3, Bryn the ferry pilot. |
-| Power Routing | The ship thinks it is still in a jump. | p131, Sol's ship log. |
-| Containment | The deep store is where the crew waited. The lantern core is here. | p132, Nao's log, the "one charge" line. |
-| Vault | The lights are the crew. There is one charge. Choose. | p133, Iri, the vault beat, the two consoles. |
+| Fact | Detail |
+| --- | --- |
+| **The world** | Vesper: a small settled ridge world with two moons and a sound of cold water between the ridge and the dunes. |
+| **The town** | Lamplight, on the ridge below the mast. Farmers and lamp keepers who came for the good soil and the beacon. They keep the lane lit because Sol asked them to. |
+| **The ship** | The **Halcyon**, an Earth survey ship (wayfarer-class). Her drive failed at Vesper forty years ago. She sits half-buried in the dunes across the sound. |
+| **The crew** | Three: Captain Iri, engineer Sol, medic Nao. The air was going. They held themselves in the **deep store**, an experimental system that holds a person inside one remembered afternoon. They expected a rescue. It never came. |
+| **The launch** | The Halcyon's only launch. Sol rigged it with a recording camera and three plates that read memory signatures, so whoever came could open the ship. It came down empty on the ridge forty years ago. Its beacon died. |
+| **Your pod** | The courier gig **Kestrel**, off-lane after a beacon failure. Sol's ridge mast heard it. It came down on top of the launch wreck and broke it open. |
+| **Your cargo** | One sealed box, forty doses of fever serum for Ansel Station. The box is intact. |
+| **The charge** | The Halcyon's last cell. It can push the drive, or keep the deep store. Not both. |
+| **The lantern** | The portable store in Containment. A box with a battery and a door, just big enough to carry three held people. |
+
+### 2.1 The story the player meets, deck by deck
+
+| Deck | Place | Goal | What the player learns | How |
+| --- | --- | --- | --- | --- |
+| 1 | Crash Site (the broken launch) | Get out of the pod and the wreck. Find the way to the ridge. | Your pod hit an old launch. A camera marked SOL opens plates that read memory signatures. A crew recording called Sol is still talking here. | Pod log; Sol's echo; the signs; beats b113 and b114. |
+| 2 | The Relay Ridge | Climb to Sol's mast and send your call home. | Sol built the mast to listen for a courier pod. It heard yours. Odd hears the mast from the town. | rr1–rr3; Sol's station log; `ridge-log`; beats brr2 and brr3. |
+| 3 | Lamplight (the town) | Cross town, earn passage to the ferry. | Lamplight keeps the lane lit because Sol asked. Mora runs the dusk ferry, Bryn pilots it. The archive holds the spanner and the reboot phrase. The lights in the ship repeat one afternoon. | p121–p123; Mora, Odd, Ulla, Vex; beats b121–b123. |
+| 4 | The Ferry Dock | Open the old gantry and cross the sound to the Halcyon. | The dock was built around the Halcyon's gantry. The crew walked down it first, to trade for seeds. The gantry answers only to memory signatures. | fd1–fd3; Bryn; `gangway`; beats bfd1 and bfd3. |
+| 5 | The Halcyon | Open the blast door, reach the deep store, open the vault. | The ship thinks she is still in a jump. The deep store in Containment holds the crew. One charge is left. The lights are the crew. Choose. | p131–p133; Sol and Nao's logs; Captain Iri; the vault beat; the two consoles. |
 
 The player's goal changes on purpose:
 
-1. **Go home.** The pod log says it. The town offers a slow ferry.
-2. **Use the ship.** The ship is the fast way home. Every puzzle is in the way of that.
-3. **Owe them.** Sol's relay heard the player's pod. The town carried the player in.
-   The crew's leftovers are the reason the player is alive.
-4. **Choose.** One charge can push a ship or keep a crew.
+1. **Go home.** The pod log says it. The box is due at Ansel Station. The town offers a slow ferry.
+2. **Use the ship.** The Halcyon is the fast way home. Every puzzle is in the way of that.
+3. **Owe them.** Sol's mast caught your pod. The launch gave you the camera. The town kept you alive. The crew's leftovers are the reason you are still flying.
+4. **Choose.** One charge can push the Halcyon home, or carry the crew out.
 
 No cutscene. No character explains the plot in a block. Every fact above is
 attached to a puzzle the player solved or a person the player chose to talk to.
 
 The title screen is the one exception, and it only sets the table. It gives three
-facts — the pod is down, an old Earth ship is in the dunes, the camera records and
-plays back — and one line of rule: **a recording repeats, you do not**. It never
+facts: the pod is down with forty doses of medicine on board, the Halcyon lies
+across the sound with a crew that went quiet, and the camera records and plays
+back. Then one line of rule: **a recording repeats, you do not**. It never
 mentions the store, the crew, or the choice. `src/scenes/TitleScene.ts` holds that text.
 
 ## 3. The crew
 
-| Name | Job | Voice | What they want |
-| --- | --- | --- | --- |
-| **Captain Iri** | captain | Short, exact, counts things. Never raises her voice. Says "we", then corrects to "I". | For someone to check the door one last time. |
-| **Sol** | engineer | Fast, practical, jokes as a deflection. Talks in half-finished repairs. | To be useful after he stopped being alive. |
-| **Nao** | medic | Gentle, precise, asks questions. Notices the player's habits. | Company. Someone to say "yes" to. |
-
-Each one leaves one piece of themselves in the world:
-
-- Iri: the procedure, the warning, the permission to choose.
-- Sol: the lane lamp and the relay that caught the pod.
-- Nao: the store, and the line "You came."
+| Name | Job | Voice | What they want | What they leave in the world |
+| --- | --- | --- | --- | --- |
+| **Captain Iri** | captain of the Halcyon | Short, exact, counts things. Never raises her voice. Says "we", then corrects to "I". | Someone to check the door one last time. | The reboot procedure, the warning, the empty cell on the dock. |
+| **Sol** | engineer | Fast, practical, jokes as a deflection. Talks in half-finished repairs. | To be useful after he stopped being alive. | The lane lamp, the ridge mast, the camera, and the launch plates. |
+| **Nao** | medic | Gentle, precise, asks questions. Notices the player's habits. | Company. Someone to say "yes" to. | The deep store, and the line "You came." |
 
 The town never says "ghost". The town says "lights".
 
-## 4. The town
+## 4. The town of Lamplight
 
 | Name | Role | Function in the story |
 | --- | --- | --- |
 | **Mora** | lamp keeper | The crew's kindness, still burning. Gives the ferry and the first Sol story. |
 | **Odd** | wire runner | The relay that saved the player. Young, fast, says the quiet part loudly. |
-| **Ulla** | archive keeper | The archivist's eye. She noticed the crew never used the word "recording". |
-| **Vex** | scrap trader | The transactional voice. Sells passage, sells the truth cheap, is sentimental anyway. |
+| **Ulla** | archive keeper | The archivist's eye. She noticed the crew never used the word "recording". She keeps the spanner and the reboot phrase. |
+| **Vex** | scrap trader | The transactional voice. Sells the truth cheap, is sentimental anyway. |
+| **Bryn** | ferry pilot | The outside witness. Ran the dusk crossing for years, never had a passenger from the ship. |
 
 ## 5. The truth
 
-Forty years ago the Earth ship *wayfarer*-class freighter lost its drive over this
-world. The air was going. The crew used an experimental deep store to hold
-themselves — not messages, not copies of messages, but the crew, paused in one
-afternoon. They expected a rescue. The rescue never came. The town grew up around
-the ship, and the crew's lights kept walking the corridors.
+Forty years ago the Earth ship *Halcyon* lost her drive over Vesper. The air was
+going. The crew used the deep store to hold themselves — not messages, not copies
+of messages, but the crew, paused in one afternoon. They expected a rescue. The
+rescue never came. They sent the launch down with the camera and the rescue plates
+instead; it landed badly and its beacon died. Lamplight grew up below, kept the
+lane lit, and never went into the ship. The crew's lights kept walking the corridors.
 
 The loop is the tell. A recording wears out. A person in a loop notices, slowly.
 
 ## 6. Foreshadowing, by design
 
-The twist is stated once, in the Vault. Before that, the game only shows
+The twist is stated once, in the vault. Before that, the game only shows
 inconsistencies:
 
 1. Sol's echo knows what the player will do with the scanner before the player does.
 2. Nao's beat after p122 answers a puzzle the player just solved, in first person plural.
-3. Iri says "this is the last of me that still speaks" and "before it loops again".
-4. Odd has watched the lights do the same afternoon for years; recordings would wear out.
-5. Ulla's archive: the crew never said "recording". They said "kept".
-6. Sol's first log opens mid-sentence, as if the player walked in on a life.
-7. The plates read "memory signatures" from level 1, and a signature is a person.
-8. Vex says Iri has been waiting for a pilot "since before your pod was a spark".
+3. Iri's launch log names the Halcyon and the camera, forty years before the player arrives.
+4. Iri says "this is the last of me that still speaks" and "before it loops again".
+5. Odd has watched the lights do the same afternoon for years; recordings would wear out.
+6. Ulla's archive: the crew never said "recording". They said "kept".
+7. Sol's first log opens mid-sentence, as if the player walked in on a life.
+8. The plates read "memory signatures" from deck 1, and a signature is a person.
+9. Vex says Iri has been waiting for a pilot "since before your pod was a spark in the sky".
 
 The rule for future writing: a crew recording may know one thing it should not,
 and must never explain why. Show the seam, do not describe it.
@@ -106,23 +109,23 @@ ending says. Full text: `CLUES` in `src/data/story.ts`.
 
 | Clue | Where | Hints at |
 | --- | --- | --- |
-| `home` | Pod log, level 1 | Why the player wants to leave |
-| `ridge-log` | Sol's relay log, deck 2 | The ridge mast waited forty years for a courier pod |
-| `gangway` | Bryn, deck 4 | The dock was built around the ship's old gantry |
-| `sol-loop` | Sol's echo, level 1 | A recording that knows too much |
+| `home` | Pod log, deck 1 | Forty doses of serum for Ansel Station; you want to go home |
+| `ridge-log` | Sol's station log, deck 2 | The mast waited forty years for a courier pod; it heard yours |
+| `gangway` | Bryn, deck 4 | The dock was built on the Halcyon's gantry; the crew traded for seeds |
+| `sol-loop` | Sol's echo, deck 1 | A recording left for whoever found the launch, and it knows you |
 | `sol-copy` | Sol's echo, after p113 | Sol's own doubt about copies |
-| `nao-glass` | Nao's glass log, level 2 | Two bodies, done before |
-| `ferry` | Mora | The slow, safe way home |
-| `sol-lamp` | Mora | The crew kept the town lit |
-| `relay` | Odd | Sol's relay saved the player |
-| `crew-loop` | Odd, Ulla | The lights repeat one afternoon |
+| `nao-glass` | Nao's beat, deck 3 | Two plates, done before |
+| `ferry` | Mora, deck 3 | The slow, safe way across the sound |
+| `sol-lamp` | Mora, deck 3 | Lamplight kept the lane lit for Sol |
+| `relay` | Odd, deck 3 | Sol's mast saved the player |
+| `crew-loop` | Odd, Ulla, deck 3 | The lights repeat one afternoon |
 | `no-recordings` | Ulla, after `crew-loop` | The word the crew never used |
 | `waiting` | Vex, Iri | A pilot was expected |
-| `sol-ship` | Sol's ship log | The ship's last afternoon |
-| `nao-store` | Nao's log | The store holds the crew |
-| `crew-truth` | Iri, Nao | The crew are the lights |
+| `sol-ship` | Sol's ship log, deck 5 | The Halcyon's last afternoon |
+| `nao-store` | Nao's log, deck 5 | The deep store holds the crew |
+| `crew-truth` | Iri, Nao, deck 5 | The crew are the lights |
 | `transfer-risk` | Iri, after fragment 3 | A partial transfer answers wrong |
-| `one-charge` | Iri, after p132 | The energy dilemma, stated plainly |
+| `one-charge` | Iri, after p132 | One charge, two uses, one choice |
 
 ## 8. The endings
 
@@ -135,10 +138,10 @@ either one.
 - Console: `reb134`, Energy Redirect. Always available in the vault.
 - Two presses: the first arms it and states the cost ("cut the crew loose"), the
   second commits. No ending sits one accidental keypress away.
-- The ship's single charge goes to the drive. The store goes dark. The player
-  gets home.
-- Text gains one line each for `crew-truth` and `nao-store`, so a player who
-  understood the crew reads a heavier ending than one who did not.
+- The Halcyon's single charge goes to the drive. The store goes dark. The player
+  gets home to Ansel Station with the medicine, alone.
+- Text gains one line each for `crew-truth`, `nao-store`, and `ferry`, so a player
+  who understood the crew reads a heavier ending than one who did not.
 
 ### 8.2 True ending — "The Lantern"
 
@@ -150,9 +153,10 @@ either one.
 - Holding the plates uses the hologram mechanic one last time: two copies stand
   on the walls while the player works the console. A rank is never required.
 - If a plate goes dark the count resets and the HUD says so. The ship never lies.
-- The crew is carried out in a portable store; the ship goes dark; the town's
-  ferry takes everyone home.
-- Text gains one line each for `relay` and `no-recordings`.
+- The crew is carried out in the lantern core; the Halcyon goes dark; Bryn's dusk
+  ferry carries four passengers, one seat and all, to the far shore. There the
+  ridge mast calls home, and the answer comes slower. Nobody in the lantern minds.
+- Text gains one line each for `relay`, `no-recordings`, `waiting`, and `one-charge`.
 
 ### 8.3 Optional false ending — NOT IMPLEMENTED
 
@@ -186,26 +190,38 @@ before the choice. No random chance, ever.
 | Ending screen | `src/scenes/EndingScene.ts` |
 | Clue list | `CharacterScene` |
 | Ending choice | `reb133` and `reb134` machines in level 3 |
+| Title screen premise | `src/scenes/TitleScene.ts` |
 
 A writer can add a conversation, a clue, or a one-line beat without touching
 code. A new ending needs a machine, an entry in `core/story.ts`, text in
 `data/story.ts`, and a test.
 
+Dialogue writing rules, enforced by `test/story.test.ts`:
+
+- Every speaker has a greeting of at most 260 characters. A reply is at most 280
+  characters, because the panel fits about three lines above the choices.
+- A choice label is at most 44 characters, so a locked label plus its reason
+  still fits the row.
+- A reply ends a sentence. A story beat line is at most 120 characters, because
+  it must fit one subtitle.
+- Each speaker keeps one voice from §3 and §4, and gives one concrete fact from §2.
+
 ## 11. Tests
 
-- `test/story.test.ts` (14): clue grants, beat timing, both endings, the stall,
-  the two-press bad ending, ending text variants, validator guards.
+- `test/story.test.ts` (15): clue grants, dialogue length and finish, beat timing,
+  both endings, the stall, the two-press bad ending, ending text variants,
+  validator guards.
 - `test/builds.test.ts` (6): five builds reach the true ending, not just the reboot.
 - `test/puzzles.test.ts`: p133 proves the vault and the reboot sequence.
-- `scripts/qa-story.mjs` (30 checks): both ending screens, the restart, the clue
+- `scripts/qa-story.mjs` (39 checks): both ending screens, the restart, the clue
   sheet, the HUD beat, zero console errors.
 
 ## 12. Open questions for the team
 
 1. Human read of the dialogue. The voices are written but not performed or read
    aloud; the pace in a real session is unmeasured.
-2. Should the player's name or the package ever be explained? Currently both stay
-   open on purpose.
+2. Should the player's name ever be given? Currently the player is only "the
+   courier" or "the pilot"; the package is settled (fever serum for Ansel Station).
 3. The false ending: build it as designed above, or cut it from the brief.
 4. Art: the crew recordings need a visual difference from ordinary townspeople
    beyond colour and scanlines.

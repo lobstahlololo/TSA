@@ -166,7 +166,7 @@ export const FERRY_DOCK: LevelData = {
         {
           id: 'dock',
           label: 'Ask about the dock',
-          text: "The dock was built around the ship's old gantry. The crew used it first. We just kept the bolts tight. Now the gantry only answers to two memories and a firm hand on the release.",
+          text: "We built this dock around the Halcyon's old gantry. The crew walked down it first, to trade for seeds. Now it answers only to two memories and a firm hand on the release.",
           grants: { clue: 'gangway' },
           once: true,
         },

@@ -685,3 +685,27 @@ still the system font; no bitmap font was added.
 **Human review:** _pending — team to approve the two new decks, the walk frames, and the deck renumbering._
 
 **Kept:** _pending._
+### 2026-12-17 — Buffy (Freebuff) — Session 17: concrete story and stronger dialogue
+**Asked:** make dialogue better and a concrete storyline, then commit and push.
+
+**Produced:**
+- `STORY.md` — rewritten around concrete facts: the world Vesper, the town Lamplight, the Earth ship Halcyon, her lost launch on the crash site, the courier gig Kestrel and its cargo (forty doses of fever serum for Ansel Station), the deep store, the last charge, and the lantern core. Adds a deck-by-deck table (goal, what the player learns, how) and dialogue writing rules.
+- `src/data/story.ts` — every clue note rewritten with names and numbers; both endings rewritten with the Halcyon, the launch, the medicine box and Bryn's ferry; one more clue line each for `ferry` on the escape ending and `waiting`/`one-charge` on the lantern ending.
+- `src/data/levels/level-01.ts`, `relay-ridge.ts`, `level-02.ts`, `ferry-dock.ts`, `level-03.ts` — every greeting, reply, choice label, sign and beat rewritten for one concrete plot. The launch is now named as the wreck the pod hit, and Sol's camera is found there. Iri's launch beat names the Halcyon. Level 2 signs name Lamplight and Sol's post.
+- `src/scenes/TitleScene.ts` — the premise now names Vesper, the forty doses of medicine, the Halcyon and the sound.
+- `test/story.test.ts` — new guard "dialogue writing": every speaker has a greeting (260 characters or fewer), every reply fits the panel (280 characters, ends a sentence), every label fits the choice row (44 characters), every beat line fits one subtitle (120 characters).
+- Docs: `README.md` (story summary, 132 tests), `TEST_PLAN.md` (test counts), `PUZZLE_DESIGN.md` (deck 2 and deck 4 story frames), `GAME_DESIGN.md` (implemented cast and places), `STORY.md`.
+
+**Design decisions, made on purpose:**
+1. **One ship, one launch, one crash.** The deck 1 rooms are the Halcyon's old launch, down forty years ago; the player's pod hit it and broke it open. That explains the camera, the crew plates and the crew voices on deck 1, and gives the player a reason to care about the crew.
+2. **A job and a number.** The cargo is forty doses of fever serum for Ansel Station. The player wants to go home and to deliver the box; the choice in the vault costs one of those hopes.
+3. **Writing limits in a test.** Text length limits now fail the unit tests, so a future edit cannot overflow the dialogue panel or the subtitle strip.
+
+**Verification actually run:** `tsc --noEmit` clean; `npm test` 132/132 pass; `npm run build` OK (1,583.04 kB / 374.91 kB gzip); `qa-story` 39/39 and `qa-rpg` 22/22 in Chrome, exit 0, no console or page errors. Screenshots viewed: `qa/title.png` (new premise lines), `qa/rpg-dialogue.png` (Mora's new greeting), `qa/rpg-dialogue-reply.png` (Mora's reply), `qa/ending-preserve.png` (new lantern ending text). All fit.
+
+**Not done, stated plainly:** not every NPC conversation was opened in the browser; the longer replies are held to the panel size by the new length test. No human read of the dialogue aloud. Decks 2 and 4 were not walked with real key presses.
+
+**Human review:** _pending — team to read the new story in `STORY.md` and the dialogue in play, and to approve the names Vesper, Lamplight, Halcyon and Kestrel._
+
+**Kept:** _pending._
+

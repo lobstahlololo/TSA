@@ -101,7 +101,7 @@ Everything in the game is built from these five plus three object behaviours: a 
 
 **Purpose:** a short bridge deck between the pod and the town. It teaches two ideas the town and the ship use: a held console is a signal, and two different signals must be true in the same tick.
 **Camera slots:** 1. **Recording cap:** 12 s.
-**Story frame:** Sol built the ridge mast to listen for a courier pod. The town thinks it is a weather lamp.
+**Story frame:** Sol built the ridge mast to listen for a courier pod. The town thinks it is a weather lamp. The mast heard your pod come down; opening the relay room sends your call home.
 
 ## 2.1 Aerial Deck — "Hold the Winch" `[p211]`
 
@@ -207,7 +207,7 @@ Everything in the game is built from these five plus three object behaviours: a 
 
 **Purpose:** the last deck before the ship. Two camera slots, and puzzles built from the true ending's pieces: memory plates, a timed window, and a hand on a release.
 **Camera slots:** 2. **Recording cap:** 12 s.
-**Story frame:** the dock was built around the ship's old gantry. Bryn, the ferry pilot, has waited forty years for a passenger from the ship.
+**Story frame:** Lamplight built the dock around the Halcyon's old gantry. The crew walked down it first, to trade for seeds. Bryn, the ferry pilot, has waited forty years for a passenger from the ship.
 
 ## 4.1 Crossing Gate — "Two Memories, One Hand" `[p411]`
 

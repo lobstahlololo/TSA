@@ -127,6 +127,29 @@ describe('clues', () => {
   });
 });
 
+describe('dialogue writing', () => {
+  it('every speaker has a greeting and short, complete lines that fit the panel', () => {
+    for (const level of LEVELS) {
+      for (const npc of level.npcs ?? []) {
+        const who = `${level.id}/${npc.id}`;
+        expect(npc.greeting, `${who} has no greeting`).toBeTruthy();
+        expect(npc.greeting!.length, `${who} greeting is too long for the panel`).toBeLessThanOrEqual(260);
+        for (const topic of npc.topics) {
+          const at = `${who}.${topic.id}`;
+          expect(topic.text.length, `${at} reply is too long for the panel`).toBeLessThanOrEqual(280);
+          expect(topic.label.length, `${at} label is too long for the choice row`).toBeLessThanOrEqual(44);
+          expect(/[.!?]$/.test(topic.text), `${at} reply does not end a sentence`).toBe(true);
+        }
+      }
+      for (const beat of level.beats ?? []) {
+        for (const line of beat.lines) {
+          expect(line.length, `${level.id}/${beat.id} line is too long for one subtitle`).toBeLessThanOrEqual(120);
+        }
+      }
+    }
+  });
+});
+
 describe('foreshadowing beats', () => {
   it('plays one line when a puzzle lands, then goes quiet', () => {
     const sim = new Sim(LEVEL_01, 'room-113');

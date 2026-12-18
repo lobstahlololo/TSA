@@ -124,7 +124,7 @@ export const LEVEL_02: LevelData = {
   signs: [
     signAt(0, 'LAMPLIGHTER LANE', ['The relay lights the gate for two seconds.', 'You cannot press it and reach the gate in time.']),
     signAt(1, 'GLASS HALL', ['Two signatures, together.', 'The camera holds two now.']),
-    signAt(2, 'ARCHIVE', ['A · B · C. In that order, or nothing.', 'The ferry needs a spanner and a code.']),
+    signAt(2, 'ARCHIVE', ['A · B · C. In that order, or nothing.', 'The spanner and the reboot phrase are kept here.', 'The ferry needs both.']),
   ],
 
   // Four townspeople. Talking is never required to pass a door, so a player
@@ -137,24 +137,24 @@ export const LEVEL_02: LevelData = {
       x: 700,
       y: 520,
       color: 0xd68b4a,
-      greeting: 'You are the one who walks twice. The lane has been dark since the ship fell.',
+      greeting: 'You are the one who walks twice. We felt the ridge shake and the lane lamp went dark. That was your pod, was it not?',
       topics: [
         {
           id: 'lamp',
           label: 'Ask about the lamp',
-          text: 'The relay feeds the gate for two seconds. Long enough for a copy. Not long enough for a body.',
+          text: 'The relay feeds this gate for two seconds. Long enough for a copy. Not long enough for a body. The whole lane waits on you now.',
         },
         {
           id: 'glass',
           label: 'Ask about the Glass Hall',
-          text: 'Two plates, and both want a signature. They must be lit at the same moment, or the gate lets go.',
+          text: 'Two plates, and both want a signature. Lit at the same moment, or the gate lets go. You can be in two places now, I hear.',
           requires: { attr: 'communication', rank: 2 },
           grants: { xp: 15, flag: 'hint-122' },
         },
         {
           id: 'thanks',
           label: 'The lane is lit again',
-          text: 'You opened it. Take something for the trouble. The ferry does not take thanks.',
+          text: 'You opened the lane. Take this from the lamp fund. The ferry does not take thanks.',
           requires: { flag: 'objective:p121' },
           grants: { credits: 25, xp: 10 },
           once: true,
@@ -162,14 +162,14 @@ export const LEVEL_02: LevelData = {
         {
           id: 'dusk',
           label: 'Ask about the ferry',
-          text: 'It leaves at dusk for the relay on the far shore. Slower than a ship. Safer than a ship. It will wait for you. It will not wait forever.',
+          text: "Bryn's ferry leaves at dusk for the far shore, right under the Halcyon's side. Slower than a ship. Safer than a ship. It will wait for you. It will not wait forever.",
           grants: { clue: 'ferry' },
           once: true,
         },
         {
           id: 'sol',
           label: 'Ask who built the lamp',
-          text: 'A man from the ship. Sol. He said a lane should stay lit even when nobody walks it. So we keep it lit. The whole town does.',
+          text: 'A man from the ship. Sol. He fixed our lamps and asked us to keep the lane lit, even when nobody walks it. So Lamplight keeps it lit. Every night.',
           grants: { clue: 'sol-lamp' },
           once: true,
         },
@@ -182,24 +182,24 @@ export const LEVEL_02: LevelData = {
       x: 980,
       y: 190,
       color: 0x7fc9a1,
-      greeting: 'Odd. I run wire for the lane. You can make copies, right? Everyone is talking about it.',
+      greeting: 'Odd. I run wire for the lane. Is it true you can make copies? Everyone is talking about it.',
       topics: [
         {
           id: 'hello',
           label: 'Say hello',
-          text: 'You are the one from the pod. Everyone says you can be in two places. Show me later.',
+          text: 'You are the courier from the pod. Nine days late, they say. You can be in two places? Show me later.',
         },
         {
           id: 'vault',
           label: 'Ask about the ship',
-          text: 'The vault wants three bodies at once. Two are easy. The third has to stand still and mean it.',
+          text: 'The vault in the Halcyon wants three bodies at once. Two are easy for you. The third has to stand still and mean it.',
           requires: { attr: 'communication', rank: 2 },
           grants: { xp: 15, flag: 'hint-133' },
         },
         {
           id: 'deal',
           label: 'Trade stories',
-          text: 'You listen. Really listen. Odd gives you the relay cell he was saving, and a grin.',
+          text: 'You listen. Really listen. Odd hands you the relay cell he was saving, and a grin.',
           requires: { attr: 'communication', rank: 3 },
           grants: { xp: 25, tool: 'signal-amplifier' },
           once: true,
@@ -207,14 +207,14 @@ export const LEVEL_02: LevelData = {
         {
           id: 'relay',
           label: 'Ask how my pod was found',
-          text: 'The old relay heard it, three valleys east. Sol built that relay. He is dead, or he is a light in the ship, depending on who you ask. Either way, it caught you.',
+          text: 'The old relay on the ridge heard it, three valleys east. Sol built that mast. He is dead, or he is a light in the ship, depending on who you ask. Either way, it caught you.',
           grants: { clue: 'relay' },
           once: true,
         },
         {
           id: 'loop',
           label: 'Ask about the lights in the ship',
-          text: 'I go up to watch them. They do the same afternoon. Same joke, same pause. A recording would wear out by now. These have not.',
+          text: 'I go up the ridge to watch them. They do the same afternoon. Same joke, same pause. A recording would wear out by now. These have not.',
           grants: { clue: 'crew-loop' },
           once: true,
         },
@@ -227,7 +227,7 @@ export const LEVEL_02: LevelData = {
       x: 2850,
       y: 180,
       color: 0xa98bd6,
-      greeting: 'Keep your voice down. The archive listens to what it is told.',
+      greeting: 'Keep your voice down. The archive listens to what it is told. And you are late, courier.',
       topics: [
         {
           id: 'archive',
@@ -252,7 +252,7 @@ export const LEVEL_02: LevelData = {
         {
           id: 'shard',
           label: 'Show the cipher shard',
-          text: 'Old crew writing. The vault opened on three plates, and the reboot phrase is in the margin.',
+          text: 'Old crew writing. The vault opened on three plates, and the reboot phrase is in the margin. Sol wrote it. He wrote everything down.',
           requires: { tool: 'cipher-shard' },
           grants: { xp: 30, flag: 'reboot-code' },
           once: true,
@@ -315,7 +315,7 @@ export const LEVEL_02: LevelData = {
         {
           id: 'passage',
           label: 'Ask about the ferry seat',
-          text: 'One seat, no hurry. The ship is faster. Ask the captain. She has been waiting for a pilot since before your pod was a spark in the sky.',
+          text: 'One seat, no hurry. The Halcyon is faster. Ask her captain: she has been waiting on a pilot since before your pod was a spark in the sky.',
           grants: { clue: 'waiting' },
           once: true,
         },
@@ -354,13 +354,13 @@ export const LEVEL_02: LevelData = {
       id: 'b122',
       when: 'mem_latch122',
       speaker: 'NAO',
-      lines: ['Two of us. That is how we did it the first time. Not brave. Just two.'],
+      lines: ['Two of us, standing on a plate. That is how we did it the first time. Not brave. Just two.'],
     },
     {
       id: 'b123',
       when: 'step123c',
       speaker: 'IRI',
-      lines: ['Archive open. Take the spanner. Take the ledger too. Someone should read it.'],
+      lines: ['Archive open. Take the spanner and the ledger. The launch was only the start; the Halcyon is across the sound.'],
     },
   ],
 

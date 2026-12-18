@@ -143,14 +143,14 @@ export const RELAY_RIDGE: LevelData = {
         {
           id: 'listen',
           label: 'Listen to the station log',
-          text: 'Built this mast to listen for a courier pod. The town thinks it is a weather lamp. Let them. A lane should stay lit and a ridge should keep its ears open.',
+          text: 'Built this mast to listen for a courier pod. The town thinks it is a weather lamp. Let them. A lane should stay lit, and a ridge should keep its ears open.',
           grants: { clue: 'ridge-log', xp: 10 },
           once: true,
         },
         {
           id: 'lamp',
           label: 'Ask what it listens for',
-          text: 'Anything with a heartbeat and a bad day. Mostly it heard wind. Then it heard one small engine, three valleys from where it should have been. Yours, I think. Good ears, this ridge.',
+          text: 'Anything with a heartbeat and a bad day. Mostly wind. Then one small engine, three valleys off the lane. Yours, I think. Good ears, this ridge.',
           grants: { xp: 10 },
           once: true,
         },
@@ -164,7 +164,7 @@ export const RELAY_RIDGE: LevelData = {
     { id: 'p213', text: 'Relay Room: open the relay door', signal: 'ridge_rd3', xp: 50 },
   ],
 
-  // Sol's recording knows the player is close before the player says a word.
+  // The mast carries the courier's call down the valley. Odd hears it in the town.
   beats: [
     {
       id: 'brr2',
@@ -176,13 +176,13 @@ export const RELAY_RIDGE: LevelData = {
       id: 'brr3',
       when: 'ridge_rd3',
       speaker: 'ODD',
-      lines: ['The ridge door opened. I saw the light from the lane.'],
+      lines: ['The ridge mast is talking. I saw it from the lane. Come down to Lamplight, courier.'],
     },
   ],
 
   signs: [
     signAt(0, 'AERIAL DECK', [
-      'Sol built this station to listen for a pod.',
+      "This is Sol's listening post. He built it to hear a courier pod.",
       'A held console stays on only while a body holds it.',
     ]),
     signAt(1, 'MAST DECK', [
@@ -193,7 +193,7 @@ export const RELAY_RIDGE: LevelData = {
     signAt(2, 'RELAY ROOM', [
       'Key A wakes the pad. Key B releases the door.',
       'Key B must land while a body rests on the pad.',
-      'One recording can carry a key and then a body.',
+      'One recording can carry a key and then a body. Behind the door: the mast.',
     ]),
   ],
 

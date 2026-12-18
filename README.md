@@ -95,10 +95,12 @@ and never import Phaser, so all of them are testable in Node.
 
 ## Story (spoilers)
 
-The player is a courier who crashes on a settled world. The town's old relay — built
-by the dead engineer of a grounded Earth ship — caught the pod. The ship's crew are
-not recordings: they are the crew, held in a deep store, repeating one afternoon.
-One charge remains. It can push a ship home, or keep a crew.
+You are a courier carrying forty doses of fever serum to Ansel Station. Your pod comes
+down on Vesper, on top of the old launch of the Halcyon, an Earth ship whose drive
+failed forty years ago. The launch holds Sol's camera and three plates that open the
+ship. The town's ridge mast caught your pod. The Halcyon's crew are not recordings:
+they are the crew, held in a deep store, repeating one afternoon. One charge remains.
+It can push the ship home, or keep the crew.
 
 Two endings, both chosen at the vault on the last deck. The ending screen offers `R` for a
 new run at level 1, or `ESC` to return to the title screen.
@@ -124,6 +126,6 @@ build and no purchase can block the story. See `PROGRESSION.md`.
 
 Working and verified: the tile map for all three deck themes, the title screen, the one-slot save with continue, recording, replay, sixteen solvable puzzles
 across five decks, level chaining, pause, reset, the progression layer, the four-person town, the ferry pilot, two crew logs outside the ship, crew logs,
-seventeen clues, the character sheet, both endings, the ending screen, quit to title, and restart, 131 unit tests,
+seventeen clues, the character sheet, both endings, the ending screen, quit to title, and restart, 132 unit tests,
 five browser QA scripts, and the production build.
 Not started: audio, the optional false ending, and a human playtest.

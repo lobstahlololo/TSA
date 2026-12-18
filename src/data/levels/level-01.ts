@@ -112,8 +112,10 @@ export const LEVEL_01: LevelData = {
     { id: 'latch111', input: 'pulse111', output: 'hatch_open111' },
   ],
 
-  // Two recordings, not people. The pod log is the player's own message home.
-  // Sol's echo is the first hint that a recording can know too much.
+  // The crash site is the Halcyon's old launch, down forty years ago.
+  // Your pod hit it on the way in, and it broke open: its rooms are now open
+  // to you. The pod log is your own message home. Sol's echo is the first hint
+  // that a recording can know too much.
   npcs: [
     {
       id: 'podlog',
@@ -123,12 +125,13 @@ export const LEVEL_01: LevelData = {
       y: 520,
       hologram: true,
       color: 0xf2b45c,
-      greeting: 'Day nine. The package is intact. I am not going to make the relay on schedule, so this is the message.',
+      greeting:
+        'Day nine. The Kestrel is down. The box is intact: forty doses of fever serum for Ansel Station. If this is the last entry, tell Ansel the lane beacon failed, not the pilot.',
       topics: [
         {
           id: 'home',
           label: 'Listen to the end',
-          text: 'If someone finds the pod: the box goes to Ansel Station. If someone finds me: I would like to go home.',
+          text: 'If someone finds the pod: the box goes to Ansel Station. If someone finds me: I would like to go home. Either way, I have a job to finish.',
           grants: { clue: 'home' },
           once: true,
         },
@@ -147,14 +150,14 @@ export const LEVEL_01: LevelData = {
         {
           id: 'listen',
           label: 'Listen to the loop',
-          text: 'I left this on a loop so the new one would hear it. The scanner is not fussy. It wants a memory signature. You have one now. So do I. That is the problem, and the fix.',
+          text: 'Right. Loop. If you are hearing this, you found our launch, and you have my camera. Good. The plates want a signature. Yours will do. Mine does. That is the problem, and the fix.',
           grants: { clue: 'sol-loop' },
           once: true,
         },
         {
           id: 'copy',
           label: 'Ask what a copy is',
-          text: 'See? You sent one. Good. Do not think too hard about what a copy is. I did, and I am still standing here.',
+          text: 'You sent one. It walked when you walked. Do not think too hard about what a copy is. I did, and I am still standing here, saying the same line.',
           requires: { flag: 'objective:p113' },
           grants: { clue: 'sol-copy' },
           once: true,
@@ -190,15 +193,32 @@ export const LEVEL_01: LevelData = {
       id: 'b114',
       when: 'both_latch114',
       speaker: 'IRI',
-      lines: ['Pod on the west ridge. Log it and move. It is only a courier.'],
+      lines: [
+        'Launch is down on the west ridge. One camera, three plates. If a courier hears this: the Halcyon is across the sound.',
+      ],
     },
   ],
 
   signs: [
-    signAt(0, 'WAKE DECK', ['The pod held. Something outside did not.', 'E use · R record · Q replay · T reset']),
-    signAt(1, 'CAMERA BAY', ['A plate holds while a body stands on it.', 'A recording can stand for you.']),
-    signAt(2, 'SIGNATURE HALL', ['This plate reads memory signatures.', 'You are not a signature.']),
-    signAt(3, 'TWIN LOCK', ['The lock watches both plates at once.', 'One body cannot be in two places.']),
+    signAt(0, 'WAKE DECK', [
+      'Your courier pod hit a wreck on the way down.',
+      "The wreck is the Halcyon's old launch. It fell empty forty years ago.",
+      'E use · R record · Q replay · T reset',
+    ]),
+    signAt(1, 'CAMERA BAY', [
+      'A plate holds while a body stands on it.',
+      'A recording can stand for you.',
+      'The camera in the locker is marked: SOL.',
+    ]),
+    signAt(2, 'SIGNATURE HALL', [
+      'This plate reads memory signatures.',
+      'You are not a signature. A recording is.',
+    ]),
+    signAt(3, 'TWIN LOCK', [
+      'The lock watches both plates at once.',
+      'One body cannot be in two places.',
+      'The launch door leads out to the ridge.',
+    ]),
   ],
 
   exit: { rect: { x: 4930, y: 260, w: 120, h: 200 }, label: 'Crash site cleared' },

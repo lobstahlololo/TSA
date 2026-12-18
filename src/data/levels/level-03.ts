@@ -197,7 +197,7 @@ export const LEVEL_03: LevelData = {
         {
           id: 'hello',
           label: 'Ask who she is',
-          text: 'Iri. I kept this ship for nineteen years. This is the last of me that still speaks.',
+          text: 'Iri. Captain of the Halcyon. I flew her nineteen years, then kept her forty more, in here. This is the last of me that still speaks.',
         },
         {
           id: 'procedure',
@@ -209,7 +209,7 @@ export const LEVEL_03: LevelData = {
         {
           id: 'spanner',
           label: 'Ask for the spanner',
-          text: 'You left it in the town. Take mine. I have no hands to miss it.',
+          text: 'You left yours in the town? Take mine. I have no hands to miss it.',
           requires: { attr: 'communication', rank: 3 },
           grants: { tool: 'resonance-spanner', xp: 20 },
           once: true,
@@ -217,7 +217,7 @@ export const LEVEL_03: LevelData = {
         {
           id: 'truth',
           label: 'Ask what happened here',
-          text: 'We did not crash. These lights are the crew, held in the deep store. Forty years of the same afternoon, and a pilot who never came. You came. Late, and in the wrong ship. But you came.',
+          text: 'We did not crash. The drive failed. The air was going, so we held ourselves in the deep store and waited for a rescue. That was forty years ago. You came. Late, and in the wrong ship. But you came.',
           requires: { flag: 'reboot-code' },
           grants: { xp: 40, clue: 'crew-truth' },
         },
@@ -232,7 +232,7 @@ export const LEVEL_03: LevelData = {
         {
           id: 'charge',
           label: 'Ask what the cell can do',
-          text: 'One charge left. It can push a ship, or it can keep a crew. I will not choose for you. I have had forty years of choosing.',
+          text: 'One charge left in the cell. It can push the Halcyon home, or it can keep the crew. I will not choose for you. I have had forty years of choosing.',
           requires: { flag: 'objective:p132' },
           grants: { clue: 'one-charge' },
           once: true,
@@ -240,7 +240,7 @@ export const LEVEL_03: LevelData = {
         {
           id: 'pod',
           label: 'Tell her about your pod',
-          text: "Sol's relay caught it. Of course it did. He said someone would need it. He was right, and he never got to be smug about it.",
+          text: "Sol's relay caught it. Of course it did. He said a courier would come. He was right, and he never got to be smug about it.",
           requires: { flag: 'clue:relay' },
           grants: { clue: 'waiting' },
           once: true,
@@ -260,14 +260,14 @@ export const LEVEL_03: LevelData = {
         {
           id: 'listen',
           label: 'Listen to the log',
-          text: 'Sol. Engineer. If the blast door is shut, the ship still thinks it is in a jump. It is not. It is in a field, on a world with two moons and very good lamps.',
+          text: 'Sol. Engineer. If the blast door is shut, the Halcyon still thinks she is in a jump. She is not. She is in a field on Vesper, with two moons and very good lamps.',
           grants: { clue: 'sol-ship', xp: 10 },
           once: true,
         },
         {
           id: 'lamp',
           label: 'Mention the lane lamp',
-          text: 'You met my lamp. Small world. I kept the lane lit because the town needed it. Then I kept myself lit because the crew needed it. Same job, really.',
+          text: 'You met my lamp. Small world. I kept the lane lit because Lamplight needed it. Then I kept myself lit because the crew needed it. Same job, really.',
           requires: { flag: 'clue:sol-lamp' },
           grants: { clue: 'sol-copy', xp: 10 },
           once: true,
@@ -345,7 +345,7 @@ export const LEVEL_03: LevelData = {
   ],
 
   signs: [
-    signAt(0, 'POWER ROUTING', ['Three feeds. One door.', 'Two consoles, one floor plate.']),
+    signAt(0, 'POWER ROUTING', ['The Halcyon has three feeds. One door.', 'Two consoles, one floor plate.']),
     signAt(1, 'CONTAINMENT', ['Inner, then outer.', 'This deck cuts your recording short.', 'Deep store: one charge. Handle with care.']),
     signAt(2, 'VAULT', [
       'The crew opened this with three of them.',

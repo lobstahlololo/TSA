@@ -198,8 +198,8 @@ export class TitleScene extends Phaser.Scene {
       .setDepth(2);
 
     const premise = [
-      'Your courier pod is down on a settled world, far from the lane.',
-      'In the dunes lies an Earth ship. Its crew went quiet forty years ago.',
+      'Your courier pod is down on Vesper. Forty doses of medicine are still in the hold.',
+      'Across the sound lies the Halcyon, an Earth ship whose crew went quiet forty years ago.',
       'You have a camera that records you, and plays you back.',
     ];
     label(this, 640, 268, premise.join('\n'), {
