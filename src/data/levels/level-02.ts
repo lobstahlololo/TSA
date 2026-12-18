@@ -16,13 +16,13 @@ const WIDTH = 3840;
 
 export const LEVEL_02: LevelData = {
   id: 'level-02',
-  number: 2,
+  number: 3,
   name: 'The Alien Town',
   size: { w: WIDTH, h: 720 },
   spawn: { x: 120, y: 400 },
   hologramSlots: 2,
   recordingCapMs: 12000,
-  nextLevelId: 'level-03',
+  nextLevelId: 'ferry-dock',
 
   rooms: [
     {

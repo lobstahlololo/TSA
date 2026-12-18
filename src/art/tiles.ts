@@ -156,7 +156,7 @@ const CORE: Theme = {
 };
 
 export function themeFor(levelId: string): ThemeName {
-  if (levelId === 'level-02') return 'hab';
+  if (levelId === 'level-02' || levelId === 'ferry-dock') return 'hab';
   if (levelId === 'level-03') return 'core';
   return 'hull';
 }

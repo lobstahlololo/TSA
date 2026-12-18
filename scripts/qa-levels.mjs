@@ -1,9 +1,8 @@
 /**
  * qa-levels.mjs — loads each level in real Chrome and screenshots it.
  *
- * Purpose: levels 2 and 3 have no full playthrough script yet, but they must at
- * least load, run, and render without errors. This is a QA tool, not a build
- * step.
+ * Purpose: every deck beyond level 1 must at least load, run, and render
+ * without errors. This is a QA tool, not a build step.
  *
  * Run: npm run dev, then node scripts/qa-levels.mjs
  */
@@ -47,9 +46,11 @@ const browser = await puppeteer.launch({
 });
 
 const EXPECTED = [
-  { id: 'level-01', number: 1, cap: 1, file: 'level-01' },
-  { id: 'level-02', number: 2, cap: 2, file: 'level-02' },
-  { id: 'level-03', number: 3, cap: 2, file: 'level-03' },
+  { id: 'level-01', number: 1, cap: 1 },
+  { id: 'relay-ridge', number: 2, cap: 1 },
+  { id: 'level-02', number: 3, cap: 2 },
+  { id: 'ferry-dock', number: 4, cap: 2 },
+  { id: 'level-03', number: 5, cap: 2 },
 ];
 
 try {

@@ -1,6 +1,6 @@
 # STORY.md
 
-> **Status: written and implemented for the three-level slice.**
+> **Status: written and implemented for the five-deck slice.**
 > This file is the narrative source of truth. The text lives in the level files
 > (dialogue, signs, log recordings) and in `src/data/story.ts` (clues, endings).
 > The rules that decide an ending live in `src/core/story.ts` and `src/core/sim.ts`.
@@ -22,9 +22,11 @@ The camera is the only loud thing in the game.
 | Camera Bay | A recording can stand where you cannot. | A sign and the p112 plate. |
 | Signature Hall | A plate reads a *memory signature*, not a body. A crew recording called Sol is still talking here. | p113; Sol's echo. |
 | Twin Lock | The crew expected a pilot. | A one-line story beat after p114. |
+| Relay Ridge | Sol built the ridge mast to listen for a courier pod. | rr1–rr3, Sol's relay log, the ridge clues. |
 | Lamplighter Lane | The town keeps a lane lit because Sol asked it to. | The lamp, Mora, and a beat after p121. |
 | Glass Hall | Nao reacts to a puzzle she should not know about. | p122 and Nao's glass log. |
 | Archive | The crew said "kept", never "recording". The spanner and the phrase are here. | p123, Ulla, the archive beat. |
+| Ferry Dock | The dock was built around the ship's old gantry. | fd1–fd3, Bryn the ferry pilot. |
 | Power Routing | The ship thinks it is still in a jump. | p131, Sol's ship log. |
 | Containment | The deep store is where the crew waited. The lantern core is here. | p132, Nao's log, the "one charge" line. |
 | Vault | The lights are the crew. There is one charge. Choose. | p133, Iri, the vault beat, the two consoles. |
@@ -99,12 +101,14 @@ and must never explain why. Show the seam, do not describe it.
 
 ## 7. Clues
 
-Fifteen clues, all optional. A clue never gates an ending; it changes what the
+Seventeen clues, all optional. A clue never gates an ending; it changes what the
 ending says. Full text: `CLUES` in `src/data/story.ts`.
 
 | Clue | Where | Hints at |
 | --- | --- | --- |
 | `home` | Pod log, level 1 | Why the player wants to leave |
+| `ridge-log` | Sol's relay log, deck 2 | The ridge mast waited forty years for a courier pod |
+| `gangway` | Bryn, deck 4 | The dock was built around the ship's old gantry |
 | `sol-loop` | Sol's echo, level 1 | A recording that knows too much |
 | `sol-copy` | Sol's echo, after p113 | Sol's own doubt about copies |
 | `nao-glass` | Nao's glass log, level 2 | Two bodies, done before |
@@ -176,7 +180,7 @@ before the choice. No random chance, ever.
 | Ending ids and conditions | `src/core/story.ts` |
 | Ending text, clue catalogue | `src/data/story.ts` |
 | Clues granted by a topic | `NpcTopic.grants.clue` in the level files |
-| Crew logs and town dialogue | `src/data/levels/level-01/02/03.ts` (`npcs`) |
+| Crew logs and town dialogue | `src/data/levels/level-01/02/03.ts`, `relay-ridge.ts`, `ferry-dock.ts` (`npcs`) |
 | Foreshadowing lines | `beats` in the same level files |
 | Story line display | `UIScene` (subtitle), `src/core/sim.ts` (`checkBeats`) |
 | Ending screen | `src/scenes/EndingScene.ts` |

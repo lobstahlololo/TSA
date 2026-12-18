@@ -302,7 +302,7 @@ export class TitleScene extends Phaser.Scene {
     });
 
     // The footer sits on the planet, so it gets its own dark strip.
-    label(this, 640, 674, 'V0.1.0   ·   THREE LEVELS   ·   TEN PUZZLES   ·   TWO ENDINGS   ·   NO COMBAT', {
+    label(this, 640, 674, 'V0.1.0   ·   FIVE LEVELS   ·   SIXTEEN PUZZLES   ·   TWO ENDINGS   ·   NO COMBAT', {
       size: 10,
       color: UI.edge,
       spacing: 3,

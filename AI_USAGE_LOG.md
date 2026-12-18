@@ -650,3 +650,38 @@ still the system font; no bitmap font was added.
 **Human review:** _pending — team to approve the cut-corner interface and the new sprites._
 
 **Kept:** _pending._
+
+### 2026-12-17 — Buffy (Freebuff) — Session 16: two new decks and player walk frames
+**Asked:** commit and push the UI overhaul, then update sprites and make new levels that work.
+
+**Produced:**
+- Commit `8c3091f` pushed to `origin/main` (the Session 15 interface overhaul), before any new edits.
+- `src/art/actors.ts` — second walk frame per player view (`PLAYER_FRONT_STEP`, `PLAYER_EAST_STEP`, same 16 x 24 grid, leading leg one pixel wider, torso unchanged) and an exported `ACTOR_GRIDS` table.
+- `test/actors.test.ts` — new guard: every grid is 16 wide by 24 tall, uses only legend pixels, and the walk frame differs only below the waist.
+- `src/data/levels/relay-ridge.ts` — new deck 2, The Relay Ridge (1 camera slot, 12 s cap, three puzzles from existing primitives only, Sol's relay log, clue `ridge-log`).
+- `src/data/levels/ferry-dock.ts` — new deck 4, The Ferry Dock (2 camera slots, 12 s cap, three puzzles from existing primitives only, Bryn the ferry pilot, clue `gangway`).
+- `src/data/levels/index.ts`, `level-01.ts`, `level-02.ts`, `level-03.ts` — chain now runs level-01 → relay-ridge → level-02 → ferry-dock → level-03; deck numbers 1–5. Town and ship keep their old ids, so saved games still name a known deck.
+- `src/art/tiles.ts` — theme lookup maps the two new ids to the hull and port themes.
+- `src/data/story.ts` — two new clues in the catalogue.
+- `test/puzzles.test.ts` — positive and negative tests for all six new puzzles (deck 2 and deck 4 blocks).
+- `test/builds.test.ts` — the five full-story builds now walk all five decks to the true ending.
+- `test/level.test.ts` — every shipped deck must validate, and the chain must visit each deck once and end on the ship.
+- `test/story.test.ts` — the clue-catalogue test now checks topics in all decks, not only the original three.
+- `scripts/qa-playthrough.mjs`, `qa-levels.mjs`, `qa-save.mjs` — updated for the new chain and deck numbers (Relay Ridge follows deck 1; the title names level 3 for the town).
+- `src/scenes/TitleScene.ts` — footer reads FIVE LEVELS · SIXTEEN PUZZLES.
+- Docs: `README.md`, `PUZZLE_DESIGN.md` (six new puzzle specs plus status rows), `PROGRESSION.md` (XP table), `STORY.md` (decks, seventeen clues), `ART_DIRECTION.md` (walk frames, deck theme table), `ARCHITECTURE.md` (file tree, deck ids), `TEST_PLAN.md` (131 unit tests, 163 browser checks), `DEVELOPMENT_PLAN.md` (extra decks entry), `GAME_DESIGN.md` (level plan note), `AGENTS.md` (command comments).
+
+**Design decisions, made on purpose:**
+1. **Stable level ids, new deck numbers.** Renaming `level-02` and `level-03` would refuse every existing save; the new decks use descriptive ids and the HUD number follows story order.
+2. **No new puzzle primitive.** Each new room is a new combination of plates, switches, consoles, AND gates, a timer gate, and latches. No rule in `core/` changed.
+3. **Walk frames, not new art files.** The player gets two real stride frames per view; crew and town folk keep one grid. The hologram replays the recorded `anim`, so copies use the same frames.
+
+**Bug the AI wrote and then had to fix:** two boot rows in each new walk grid were 15 characters wide instead of 16. The new `test/actors.test.ts` caught it in Node before any screenshot; the rows were widened to match the boot above.
+
+**Verification actually run:** `tsc --noEmit` clean; `npm test` 131/131 pass; `npm run build` OK (1,581.20 kB / 374.25 kB gzip); all five Chrome QA scripts exit 0 (`qa-playthrough` 41 pass, `qa-levels` 33, `qa-rpg` 22, `qa-story` 39, `qa-save` 28), `qa-styleframes` OK with no console errors. Screenshots viewed: `qa/level-2.png` (Aerial Deck), `qa/level-4.png` (Crossing Gate with Bryn), `qa/style-planet.png` (updated player sprite).
+
+**Not done, stated plainly:** decks 2 and 4 were not walked end to end with real key presses in Chrome; their puzzles are proven by unit tests and the five full-story builds, and `qa-levels` only loads each deck and checks spawn, camera, and slot count. No human playtest. The pivot to five decks goes beyond the three-level canon in `GAME_DESIGN.md` and needs a team vote.
+
+**Human review:** _pending — team to approve the two new decks, the walk frames, and the deck renumbering._
+
+**Kept:** _pending._

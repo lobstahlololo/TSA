@@ -74,11 +74,11 @@ A change is done when:
 Commands:
 
 ```bash
-npm test        # 110 unit tests, no browser
+npm test        # 131 unit tests, no browser
 npm run build   # type check + production build
 npm run dev     # dev server on :5173
 npm run qa      # real Chrome playthrough of level 1, needs the dev server running
-npm run qa:levels # loads all three levels in Chrome
+npm run qa:levels # loads all five decks in Chrome
 npm run qa:story  # both endings and the clue sheet in Chrome
 npm run qa:save   # save, reload, continue, and a damaged file in Chrome
 node scripts/qa-styleframes.mjs   # art review frames → qa/style-*.png

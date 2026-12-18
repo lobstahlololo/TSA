@@ -17,7 +17,7 @@ const WIDTH = 3840;
 
 export const LEVEL_03: LevelData = {
   id: 'level-03',
-  number: 3,
+  number: 5,
   name: 'The Abandoned Ship',
   size: { w: WIDTH, h: 720 },
   spawn: { x: 120, y: 400 },

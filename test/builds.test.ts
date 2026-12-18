@@ -62,6 +62,99 @@ function playCrashSite(sim: Sim): void {
   expect(sim.state.completed).toBe(true);
 }
 
+function playRelayRidge(sim: Sim): void {
+  // Aerial Deck: record the held winch, then walk through.
+  expect(walkTo(sim, 400, 436, 900)).toBe(true);
+  recordHold(sim, 60);
+  expect(sim.deployHologram()).toBe(true);
+  expect(walkTo(sim, 1340, 380, 1200)).toBe(true);
+
+  // Mast Deck: the ghost strikes the relay while the player holds the feed mast.
+  expect(walkTo(sim, 2176, 436, 900)).toBe(true);
+  sim.startRecording();
+  tap(sim);
+  idle(sim, 80);
+  sim.stopRecording();
+  expect(sim.deployHologram()).toBe(true);
+  expect(walkTo(sim, 1460, 436, 1200)).toBe(true);
+  stepWith(sim, { interactDown: true, interactHeld: true });
+  for (let i = 0; i < 90; i++) stepWith(sim, { interactHeld: true });
+  stepWith(sim, {});
+  expect(doorById(sim, 'doorrr2').open).toBe(true);
+  expect(walkTo(sim, 2620, 380, 1200)).toBe(true);
+
+  // Relay Room: one recording carries key A and then a body on the pad.
+  expect(walkTo(sim, 2716, 436, 1200)).toBe(true);
+  sim.startRecording();
+  tap(sim);
+  expect(walkTo(sim, 2970, 540, 600)).toBe(true);
+  idle(sim, 90);
+  sim.stopRecording();
+  expect(sim.deployHologram()).toBe(true);
+  expect(walkTo(sim, 3296, 436, 1200)).toBe(true);
+  let pressed = false;
+  for (let i = 0; i < 400 && !pressed; i++) {
+    if (sim.state.signals.pad_rd3 === true) {
+      tap(sim);
+      pressed = true;
+      break;
+    }
+    stepWith(sim);
+  }
+  expect(pressed).toBe(true);
+  expect(doorById(sim, 'doorrr3').open).toBe(true);
+  expect(walkTo(sim, 3680, 360, 1200)).toBe(true);
+  expect(sim.state.completed).toBe(true);
+}
+
+function playFerryDock(sim: Sim): void {
+  // Crossing Gate: two memories on the plates, then the release.
+  expect(walkTo(sim, 325, 540, 900)).toBe(true);
+  recordStandAndDeploy(sim, 40);
+  expect(walkTo(sim, 925, 540, 1200)).toBe(true);
+  recordStandAndDeploy(sim, 40);
+  expect(walkTo(sim, 576, 436, 1200)).toBe(true);
+  tap(sim);
+  expect(doorById(sim, 'doorfd1').open).toBe(true);
+  expect(walkTo(sim, 1340, 380, 1200)).toBe(true);
+
+  // Tether Deck: the ghost rings the shore bell; press the pin inside the window.
+  expect(walkTo(sim, 1396, 436, 900)).toBe(true);
+  sim.startRecording();
+  tap(sim);
+  idle(sim, 150);
+  sim.stopRecording();
+  expect(sim.deployHologram()).toBe(true);
+  expect(walkTo(sim, 2316, 436, 1200)).toBe(true);
+  let pressed = false;
+  for (let i = 0; i < 300 && !pressed; i++) {
+    if (sim.state.signals.window_fd2 === true) {
+      tap(sim);
+      pressed = true;
+      break;
+    }
+    stepWith(sim);
+  }
+  expect(pressed).toBe(true);
+  expect(doorById(sim, 'doorfd2').open).toBe(true);
+  expect(walkTo(sim, 2620, 380, 1200)).toBe(true);
+
+  // Gangway: one ghost wakes the arm, one holds the plate, the player releases.
+  expect(walkTo(sim, 2716, 436, 1200)).toBe(true);
+  sim.startRecording();
+  tap(sim);
+  idle(sim, 60);
+  sim.stopRecording();
+  expect(sim.deployHologram()).toBe(true);
+  expect(walkTo(sim, 2985, 540, 1200)).toBe(true);
+  recordStandAndDeploy(sim, 40);
+  expect(walkTo(sim, 3336, 436, 1200)).toBe(true);
+  tap(sim);
+  expect(doorById(sim, 'doorfd3').open).toBe(true);
+  expect(walkTo(sim, 3680, 360, 1200)).toBe(true);
+  expect(sim.state.completed).toBe(true);
+}
+
 function playTown(sim: Sim): void {
   expect(walkTo(sim, 416, 436, 900)).toBe(true);
   sim.startRecording();
@@ -134,8 +227,12 @@ function playShip(sim: Sim): void {
 function playWholeGame(profile: PlayerProfile): void {
   const sim = new Sim(levelById('level-01')!, undefined, profile);
   playCrashSite(sim);
+  sim.loadLevel(levelById('relay-ridge')!);
+  playRelayRidge(sim);
   sim.loadLevel(levelById('level-02')!);
   playTown(sim);
+  sim.loadLevel(levelById('ferry-dock')!);
+  playFerryDock(sim);
   sim.loadLevel(levelById('level-03')!);
   playShip(sim);
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { validateLevel, type LevelData } from '../src/core/level';
+import { FIRST_LEVEL, LEVELS, levelById } from '../src/data/levels';
 import { TEST_DECK } from '../src/data/levels/test-deck';
 
 function cloneLevel(): LevelData {
@@ -51,5 +52,23 @@ describe('level validation', () => {
     const level = cloneLevel();
     level.spawn = { x: 0, y: 0 };
     expect(validateLevel(level).some((p) => p.includes('spawn'))).toBe(true);
+  });
+
+  it('accepts every shipped level, with no dead wiring', () => {
+    for (const level of LEVELS) {
+      expect(validateLevel(level), `level "${level.id}" has problems`).toEqual([]);
+    }
+  });
+
+  it('chains every deck once, in order, and ends on the ship', () => {
+    const seen: string[] = [];
+    let current: LevelData | undefined = FIRST_LEVEL;
+    while (current) {
+      expect(seen, `deck "${current.id}" appears twice in the chain`).not.toContain(current.id);
+      seen.push(current.id);
+      current = current.nextLevelId ? levelById(current.nextLevelId) : undefined;
+    }
+    expect(seen).toEqual(LEVELS.map((level) => level.id));
+    expect(seen[seen.length - 1]).toBe('level-03');
   });
 });

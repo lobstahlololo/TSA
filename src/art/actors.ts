@@ -54,6 +54,34 @@ const PLAYER_FRONT = [
   '....###..###....',
 ];
 
+/** Walk frame for the front view: left leg planted wide, right leg under the hip. */
+const PLAYER_FRONT_STEP = [
+  '....########....',
+  '...#LLLLLLLL#...',
+  '..#LLWWWWWWLL#..',
+  '..#LWWWWWWWWG#..',
+  '..#LWTTTTTTWG#..',
+  '..#LWggTTTTWG#..',
+  '..#LWTTTTTTWG#..',
+  '..#LWWVVVVWWG#..',
+  '..#GGWWWWWWGG#..',
+  '..############..',
+  '.#DGGWWWWWWLLL#.',
+  '.#DGWWWCCWWWLL#.',
+  '.#DGWWWCCWWWLL#.',
+  '.#DGWWWWWWWWLL#.',
+  '.#DGWWWWWWWWLL#.',
+  '.#DDDDDCCDDDLL#.',
+  '..#GGWWWWWWLL#..',
+  '...#GWW##WWL#...',
+  '..#GWWW##WWL#...',
+  '..#GWWW##WWL#...',
+  '..#GDDD##DDL#...',
+  '..#GDDD##DDL#...',
+  '..#GDDD##DDL#...',
+  '...####..###....',
+];
+
 /** The same courier from the side, with the life pack behind the shoulder. */
 const PLAYER_EAST = [
   '...##########...',
@@ -80,6 +108,34 @@ const PLAYER_EAST = [
   '...#GDD##DDL#...',
   '...#GDD##DDL#...',
   '....###..###....',
+];
+
+/** Walk frame for the side view: the leading leg reaches one pixel forward. */
+const PLAYER_EAST_STEP = [
+  '...##########...',
+  '..#LLLLLLLLLL#..',
+  '..#LLWWWWWWLL#..',
+  '..#GWWWWWWWWL#..',
+  '..#GWWTTTTTTL#..',
+  '..#GWWggTTTTL#..',
+  '..#GWWTTTTTTL#..',
+  '..#GGWWWVVVVL#..',
+  '..#GGGWWWWWLL#..',
+  '..############..',
+  '.##DGWWWWWWWL#..',
+  '.##DGWWWCWWWL#..',
+  '.##DGWWWCWWWL#..',
+  '.##DGWWWWWWWL#..',
+  '.##DGGWWWWWWL#..',
+  '.##DDDDCCDDDL#..',
+  '..#GGWWWWWWWL#..',
+  '...#GWW##WWL#...',
+  '..#GWWW##WWL#...',
+  '..#GWWW##WWL#...',
+  '..#GDDD##DDL#...',
+  '..#GDDD##DDL#...',
+  '..#GDDD##DDL#...',
+  '...####..###....',
 ];
 
 /** Crew: lavender coat, deep centre seam, one mint badge on the belt. */
@@ -137,6 +193,16 @@ const NPC_FRONT = [
   '..############..',
   '..####..####....',
 ];
+
+/** Every grid, so a test can check each one is 16 wide by 24 tall. */
+export const ACTOR_GRIDS: Record<string, string[]> = {
+  front: PLAYER_FRONT,
+  frontStep: PLAYER_FRONT_STEP,
+  east: PLAYER_EAST,
+  eastStep: PLAYER_EAST_STEP,
+  crew: CREW_FRONT,
+  npc: NPC_FRONT,
+};
 
 type Roles = Record<string, number>;
 
@@ -205,7 +271,8 @@ export interface ActorOptions {
 function rowsFor(options: ActorOptions): string[] {
   if (options.look === 'crew') return CREW_FRONT;
   if (options.look === 'npc') return NPC_FRONT;
-  return options.dir === 'east' ? PLAYER_EAST : PLAYER_FRONT;
+  if (options.dir === 'east') return options.step === 1 ? PLAYER_EAST_STEP : PLAYER_EAST;
+  return options.step === 1 ? PLAYER_FRONT_STEP : PLAYER_FRONT;
 }
 
 function colorsFor(options: ActorOptions): Roles {

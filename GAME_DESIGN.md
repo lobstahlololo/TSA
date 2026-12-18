@@ -54,6 +54,11 @@ Three polished playable levels.
 
 Content per level: **TBD by team.**
 
+**Note added 2026-12-17:** at the team's request, two short bridge decks were
+added between those three: Relay Ridge (deck 2) and Ferry Dock (deck 4). The
+game now chains five decks. This is recorded here for team review; the canon
+count above is unchanged until the team says otherwise.
+
 ## 6. Endings **(canon: at least two)**
 
 - Ending A: escape alone. Built as "The Fast Way Home": the energy goes to the

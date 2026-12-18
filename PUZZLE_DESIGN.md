@@ -1,8 +1,8 @@
 # PUZZLE_DESIGN.md
 
-> **Status: all ten puzzles built and verified.**
-> Ten puzzles across three levels, all playable. `test/puzzles.test.ts` holds a positive and a negative test for each essential rule; `scripts/qa-playthrough.mjs` plays level 1 in a real browser and checks the level change.
-> Numbers in brackets are the implemented object ids in the level data.
+> **Status: all sixteen puzzles built and verified.**
+> Sixteen puzzles across five decks, all playable. `test/puzzles.test.ts` holds a positive and a negative test for each essential rule; `scripts/qa-playthrough.mjs` plays deck 1 in a real browser and checks the level change.
+> Numbers in brackets are the implemented object ids in the level data. Decks 2 (Relay Ridge) and 4 (Ferry Dock) were added on 2026-12-17 at the team's request; the original deck ids (`p111`…`p133`) did not change, so their numbers still read level 1 / town / ship.
 
 ## Design rules
 
@@ -97,7 +97,54 @@ Everything in the game is built from these five plus three object behaviours: a 
 
 ---
 
-# Level 2 — The Alien Town
+# Level 2 — The Relay Ridge
+
+**Purpose:** a short bridge deck between the pod and the town. It teaches two ideas the town and the ship use: a held console is a signal, and two different signals must be true in the same tick.
+**Camera slots:** 1. **Recording cap:** 12 s.
+**Story frame:** Sol built the ridge mast to listen for a courier pod. The town thinks it is a weather lamp.
+
+## 2.1 Aerial Deck — "Hold the Winch" `[p211]`
+
+| Field | Detail |
+| --- | --- |
+| **Purpose** | Teach the held console with the camera, alone in a room. |
+| **Layout** | One winch console at x 360, the ridge hatch in the divider at 1240. |
+| **Intended solution** | Record holding E on the winch for about a second, stop, deploy. The copy holds the console; walk through the hatch. |
+| **Teaches** | A console is a hold, not a press. A recording can hold it for you. |
+| **Difficulty** | 2 of 5. **Time** | 45 s. |
+| **Hints** | (1) The hatch reads the winch directly. (2) Holding E keeps it on. (3) Let the copy hold it. |
+| **Acceptance** | A recorded hold opens the hatch. A single tap opens nothing. |
+
+## 2.2 Mast Deck — "Handshake" `[p212]`
+
+| Field | Detail |
+| --- | --- |
+| **Purpose** | Two different signals must overlap in one tick. |
+| **Layout** | Feed mast console at x 1420, relay striker switch at x 2140, mast gate in the divider at 2520. |
+| **Intended solution** | Record a tap on the striker, deploy. Walk to the feed mast and hold E. The copy's pulse lands while the console is held, the AND gate sets the latch, the gate stays open. |
+| **Alternatives** | Hold the console first, then deploy the recording with Q. Any tap timing that overlaps a loop works. |
+| **Teaches** | A pulse lasts 0.7 s. Two bodies make two signals meet. |
+| **Difficulty** | 3 of 5. **Time** | 2 min. |
+| **Hints** | (1) The striker fires on a press only. (2) The mast hums while held. (3) One body cannot do both in time. |
+| **Acceptance** | Ghost pulse plus held console opens it. Pressing the striker and running to the console does not. |
+
+## 2.3 Relay Room — "Key, Pad, Key" `[p213]`
+
+| Field | Detail |
+| --- | --- |
+| **Purpose** | One recording can carry a sequence: a press, then a body on a pad. |
+| **Layout** | Key A switch at x 2680, relay pad at x 2900, key B switch at x 3260, relay door at 3500. |
+| **Intended solution** | Stand at key A, start recording, tap E, walk to the pad and stand still for about 1.5 s, stop, deploy. Walk to key B and press E when the copy is on the pad. Key A's latch is already set, key B's pulse lands while the pad is lit, the door latches open. |
+| **Alternatives** | Any recording that presses A before standing on the pad works. A short wait on the pad still works if the press is timed well. |
+| **Teaches** | Time is the resource. A recording is a route and a schedule, not just a position. |
+| **Difficulty** | 4 of 5. **Time** | 4 min. |
+| **Hints** | (1) Key A wakes the pad. (2) Key B needs the pad lit on the same tick. (3) The copy can press A and then stand on the pad. |
+| **Softlocks** | None. Key A stays latched, and the pad can always be lit again by a new recording. |
+| **Acceptance** | A ghost that presses A then rests on the pad, with a hand on key B, opens the door. Key B with no body on the pad opens nothing. |
+
+---
+
+# Level 3 — The Alien Town
 
 **Purpose:** raise the ceiling. The camera gains a second slot; puzzles become social and temporal.
 **Camera slots:** 2. **Recording cap:** 12 s.
@@ -156,7 +203,54 @@ Everything in the game is built from these five plus three object behaviours: a 
 
 ---
 
-# Level 3 — The Abandoned Ship
+# Level 4 — The Ferry Dock
+
+**Purpose:** the last deck before the ship. Two camera slots, and puzzles built from the true ending's pieces: memory plates, a timed window, and a hand on a release.
+**Camera slots:** 2. **Recording cap:** 12 s.
+**Story frame:** the dock was built around the ship's old gantry. Bryn, the ferry pilot, has waited forty years for a passenger from the ship.
+
+## 4.1 Crossing Gate — "Two Memories, One Hand" `[p411]`
+
+| Field | Detail |
+| --- | --- |
+| **Purpose** | Two memory plates and a press must meet in one tick. |
+| **Layout** | Berth plates at x 260 and x 860 (hologram only), release switch at x 540, dock gate at 1240. |
+| **Intended solution** | Record standing on plate A, deploy. Record standing on plate B, deploy. Walk to the release and press E. Both plates are lit by copies, the pulse lands, the gate latches open. |
+| **Alternatives** | Any order of the two plates. The press must come last, with both copies running. |
+| **Teaches** | A press is a signal too. Two copies hold the line while your one body acts. |
+| **Difficulty** | 3 of 5. **Time** | 2 min. |
+| **Hints** | (1) Plates read signatures only. (2) The release fires on a press. (3) Build both copies, then press. |
+| **Acceptance** | Two copies without the press leave the gate shut. A body on a plate and a press leave it shut. Two copies and a press open it. |
+
+## 4.2 Tether Deck — "The Bell's Window" `[p412]`
+
+| Field | Detail |
+| --- | --- |
+| **Purpose** | A timed window that opens a second press far away. |
+| **Layout** | Shore bell at x 1360, tether pin at x 2280 (920 px away, about 4.8 s by foot), tether gate at 2520. The bell opens a 2.5 s window. |
+| **Intended solution** | Record a tap on the shore bell, then stand still for about 2.5 s so the loop is longer than the window. Deploy. Walk to the tether pin and press E while the window is lit. The window and the pulse latch the gate open. |
+| **Alternatives** | Ring the bell yourself only if you are already standing at the pin, which you cannot be. |
+| **Teaches** | A window is a clock. A copy rings the bell while you wait at the far end. |
+| **Difficulty** | 3 of 5. **Time** | 3 min. |
+| **Hints** | (1) The window closes by itself. (2) The pin is too far to reach from the bell in time. (3) Let the copy ring it. |
+| **Acceptance** | Ghost rings, player presses the pin inside the window: opens. Ringing and running there alone: shut. |
+
+## 4.3 Gangway — "Arm, Memory, Hand" `[p413]`
+
+| Field | Detail |
+| --- | --- |
+| **Purpose** | Order, with two different helpers. |
+| **Layout** | Gantry arm switch at x 2680, tether plate (hologram only) at x 2920, gangway release at x 3300, gangway door at 3500. |
+| **Intended solution** | Record a tap on the gantry arm, deploy. Record standing on the tether plate, deploy. Walk to the release and press E. The arm latch is already set, the plate is held, the pulse lands, the door latches open. |
+| **Alternatives** | The plate copy can go first. The arm copy must have pressed once before the release. |
+| **Teaches** | Nothing new. It is the dress rehearsal for the ship's vault: two copies and one body. |
+| **Difficulty** | 4 of 5. **Time** | 4 min. |
+| **Hints** | (1) Wake the arm first. (2) One copy holds the plate. (3) Press the release last. |
+| **Acceptance** | Arm ghost, plate ghost, and the press open it. The arm and the press without a plate copy open nothing. |
+
+---
+
+# Level 5 — The Abandoned Ship
 
 **Purpose:** combine everything, and put the crew's fate inside the mechanisms.
 **Camera slots:** 2. **Recording cap:** 12 s, then 5 s in the damaged section.
@@ -242,14 +336,22 @@ Three structural reasons, checked against every room above:
 | 1.2 Two Hands | `p112` | built | `test/puzzles.test.ts` |
 | 1.3 Not You | `p113` | built | `test/puzzles.test.ts` |
 | 1.4 Twin Lock | `p114` | built | `test/puzzles.test.ts` |
-| 2.1 The Lamplighter | `p121` | built | `test/puzzles.test.ts` |
-| 2.2 Two Visitors | `p122` | built | `test/puzzles.test.ts` |
-| 2.3 The Archivist | `p123` | built | `test/puzzles.test.ts` |
-| 3.1 Power Routing | `p131` | built | `test/puzzles.test.ts` |
-| 3.2 Containment | `p132` | built | `test/puzzles.test.ts` |
-| 3.3 Three Of Us | `p133` | built | `test/puzzles.test.ts` |
+| 2.1 Hold the Winch | `p211` | built | `test/puzzles.test.ts` |
+| 2.2 Handshake | `p212` | built | `test/puzzles.test.ts` |
+| 2.3 Key, Pad, Key | `p213` | built | `test/puzzles.test.ts` |
+| 3.1 The Lamplighter | `p121` | built | `test/puzzles.test.ts` |
+| 3.2 Two Visitors | `p122` | built | `test/puzzles.test.ts` |
+| 3.3 The Archivist | `p123` | built | `test/puzzles.test.ts` |
+| 4.1 Two Memories, One Hand | `p411` | built | `test/puzzles.test.ts` |
+| 4.2 The Bell's Window | `p412` | built | `test/puzzles.test.ts` |
+| 4.3 Arm, Memory, Hand | `p413` | built | `test/puzzles.test.ts` |
+| 5.1 Power Routing | `p131` | built | `test/puzzles.test.ts` |
+| 5.2 Containment | `p132` | built | `test/puzzles.test.ts` |
+| 5.3 Three Of Us | `p133` | built | `test/puzzles.test.ts` |
 
-New primitives added for this design: a `timer` gate, an ordered `latch` gate (so sequences can be chained), plate signature filters (`accepts: 'any' | 'player' | 'hologram'`), a second camera slot, per-hologram machine holds, and a per-level recording cap.
+Decks 2 and 4 added no new primitive: every room there uses plates, switches, consoles, AND gates, a timer gate, and latches that already existed. `test/builds.test.ts` walks all five decks end to end.
+
+New primitives added for the original design: a `timer` gate, an ordered `latch` gate (so sequences can be chained), plate signature filters (`accepts: 'any' | 'player' | 'hologram'`), a second camera slot, per-hologram machine holds, and a per-level recording cap.
 
 One rule had to change for the finale. Starting a recording used to dismiss the active hologram. It no longer does: you must be able to build a plan on top of the copies you already made, and puzzle 3.3 depends on it.
 

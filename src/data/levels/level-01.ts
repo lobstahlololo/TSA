@@ -21,7 +21,7 @@ export const LEVEL_01: LevelData = {
   spawn: { x: 120, y: 400 },
   hologramSlots: 1,
   recordingCapMs: 12000,
-  nextLevelId: 'level-02',
+  nextLevelId: 'relay-ridge',
 
   rooms: [
     {

@@ -1,6 +1,6 @@
 # ARCHITECTURE.md
 
-> **Status: three-level slice built and verified.**
+> **Status: five-deck slice built and verified.**
 > The title screen, recording, replay, the puzzle framework, progression, dialogue,
 > story beats, and both endings work.
 > Gameplay rules: `GAMEPLAY_SYSTEMS.md`. Story: `STORY.md`. Milestones: `DEVELOPMENT_PLAN.md`.
@@ -87,9 +87,14 @@ src/
     keymap.ts               action → keys, control hints
     story.ts                clue catalogue and ending text
     levels/index.ts         level registry: LEVELS, FIRST_LEVEL, levelById
-test/                       110 unit tests
+    levels/level-01.ts      deck 1, Crash Site (id level-01)
+    levels/relay-ridge.ts   deck 2, Relay Ridge (id relay-ridge)
+    levels/level-02.ts      deck 3, Alien Town (id level-02 kept for saves)
+    levels/ferry-dock.ts    deck 4, Ferry Dock (id ferry-dock)
+    levels/level-03.ts      deck 5, Abandoned Ship (id level-03), ends the story
+test/                       131 unit tests
 scripts/qa-playthrough.mjs  real-browser playthrough of level 1, 40 checks, screenshots
-scripts/qa-levels.mjs       loads every level in Chrome, 20 checks, screenshots
+scripts/qa-levels.mjs       loads every deck in Chrome, 33 checks, screenshots
 scripts/qa-rpg.mjs          town, dialogue, sheet, 21 checks
 scripts/qa-story.mjs        title screen, both endings, restart, quit to title, clues, a beat, 39 checks
 scripts/qa-save.mjs         save, reload, continue, new run, a damaged file, 27 checks
@@ -228,4 +233,6 @@ Inventory beyond tools, asset pipeline, audio, accessibility settings, the optio
 A save has one slot and no timestamp choice. There is no manual save, and no restart from
 mid-room: a resumed room starts at its entrance.
 
-Known gap: level 3 has no full real-key playthrough. `qa-story` places the player at the vault and at both ending consoles, so the endings are browser-verified, but the route through Power Routing and Containment is proven by unit tests only.
+Known gap: decks 2 to 5 have no full real-key playthrough. `qa-story` places the player at the vault and at both ending consoles, so the endings are browser-verified, and `qa-levels` loads every deck, but the routes through the new decks and through Power Routing and Containment are proven by unit tests and full-story builds only.
+
+Deck order lives in `data/levels/index.ts`. The `number` shown in the HUD is the deck order; the `id` is the stable save key. Decks 2 and 4 use the ids `relay-ridge` and `ferry-dock`, and the town and ship keep `level-02` and `level-03`, so existing saves stay valid.

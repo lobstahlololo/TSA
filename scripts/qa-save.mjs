@@ -137,8 +137,8 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded' });
   const third = await titleText(page);
   check(
-    'the title names level 2',
-    third.some((t) => t.toLowerCase().includes('level 2')),
+    'the title names level 3',
+    third.some((t) => t.toLowerCase().includes('level 3')),
     third.find((t) => t.startsWith('continue')) ?? '',
   );
   await startFromTitle(page);
@@ -147,7 +147,7 @@ try {
     slots: window.__HOLO__.sim.state.hologramCap,
     xp: window.__HOLO__.sim.player.xp,
   }));
-  check('continue loads level 2 with its slot count', town.level === 'level-02' && town.slots === 2, `cap ${town.slots}`);
+  check('continue loads the town with its slot count', town.level === 'level-02' && town.slots === 2, `cap ${town.slots}`);
   check('the character crosses decks', town.xp === 300, `${town.xp} xp`);
 
   console.log('\nNEW RUN');

@@ -1,6 +1,6 @@
 # DEVELOPMENT_PLAN.md
 
-> **Status: M0, M1, M3 (slice scope), M4 (slice scope), M5–M7 are built.**
+> **Status: M0, M1, M3 (slice scope), M4 (slice scope), M5–M7 are built, plus two extra decks (Relay Ridge, Ferry Dock) added at the team's request on 2026-12-17.**
 > The design document is still missing, so content estimates stay open.
 > Evidence is in `TEST_PLAN.md`, `STORY.md`, and `qa/` (screenshots).
 
@@ -84,6 +84,12 @@ Each milestone ends with the verification standard in `AGENTS.md`, an `AI_USAGE_
 - **Depends on:** M6.
 - **Deliverables:** ship interior, repair chain, crew recordings, the choice, both endings, credits.
 - **Acceptance:** both endings reachable in a single session from a checkpoint; one clean route to each; no ending leaks the other's flags.
+
+### Extra decks — Relay Ridge (deck 2) and Ferry Dock (deck 4) — **BUILT 2026-12-17**
+- **Asked:** the team asked for new levels that work.
+- **Delivered:** `src/data/levels/relay-ridge.ts` and `src/data/levels/ferry-dock.ts`, wired between the crash site, town and ship; six new puzzles from existing primitives only; Sol's relay log and Bryn the ferry pilot; two new clues; three new SP register items in `test/puzzles.test.ts`; `test/builds.test.ts` now walks all five decks; `test/level.test.ts` checks every deck validates and the chain visits each once.
+- **Ids kept stable:** the town keeps `level-02` (now deck 3) and the ship keeps `level-03` (now deck 5), so old saves still load.
+- **Not met yet:** no real-key browser walk of the new decks (unit tests and builds only); no human playtest.
 
 ### M8 — Polish and submission
 - **Depends on:** M7.

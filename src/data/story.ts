@@ -22,6 +22,8 @@ export interface ClueDef {
 /** The discoverable record. Order here is the order shown in the sheet. */
 export const CLUES: readonly ClueDef[] = [
   { id: 'home', title: 'The pod log', note: 'The package goes to Ansel Station. You would like to go home.' },
+  { id: 'ridge-log', title: 'The listening post', note: 'Sol built the ridge mast to hear a courier pod. It waited forty years for one.' },
+  { id: 'gangway', title: 'The dock gantry', note: "The ferry dock was built around the ship's old gantry. The crew came through it first." },
   { id: 'sol-loop', title: "Sol's loop", note: 'A recording left for "the new one". It knows too much.' },
   { id: 'sol-copy', title: 'What a copy is', note: 'Sol told you not to think about it. He was thinking about it.' },
   { id: 'nao-glass', title: 'Nao at the glass', note: 'Two bodies, not brave. She had done this before.' },

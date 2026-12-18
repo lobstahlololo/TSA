@@ -61,15 +61,19 @@ is never fatal.
 
 XP sources (`objectives` in the level files):
 
-| Level | Objectives | XP |
+| Deck | Objectives | XP |
 | --- | --- | --- |
-| Crash Site | p111 20, p112 30, p113 40, p114 50 | 140 |
-| Alien Town | p121 40, p122 60, p123 80, Mora's thanks 10 | 190 |
-| Abandoned Ship | p131 60, p132 60, p133 100, reboot 100 | 320 |
-| Dialogue quests | Ulla's order 20, Vex's gift 20, the Captain 30–40 | up to 90 |
+| 1 Crash Site | p111 20, p112 30, p113 40, p114 50 | 140 |
+| 2 Relay Ridge | p211 30, p212 40, p213 50 | 120 |
+| 3 Alien Town | p121 40, p122 60, p123 80, Mora's thanks 10 | 190 |
+| 4 Ferry Dock | p411 50, p412 60, p413 70 | 180 |
+| 5 Abandoned Ship | p131 60, p132 60, p133 100, reboot 100 | 320 |
+| Dialogue quests | Ulla's order 20, Vex's gift 20, the Captain 30–40, Sol's relay 20, Bryn 15 | up to 125 |
 
 A player reaches character level 2 inside the Crash Site, so the first choice
-arrives early and the effect is felt in the same level.
+arrives early and the effect is felt in the same level. Decks 2 and 4 were added
+on 2026-12-17; they pay XP only, no credits, so the town stays the one place to
+shop.
 
 An objective fires on a **signal** (`mem_latch122`) or on a **story flag**
 (`flag:topic:mora:thanks`). Signals are recomputed every step, so an objective
@@ -165,11 +169,11 @@ Communication 3, and a balanced 2/2/2. All five reach the reboot.
 
 ```bash
 npm run typecheck                 # clean
-npm test                          # 100 tests, 22 of them progression-related
-npm run qa                        # 40 browser checks, level 1 playthrough
-npm run qa:levels                 # 20 browser checks, all three levels load
-npm run qa:rpg                    # 21 browser checks, town, dialogue, sheet
-npm run qa:story                  # 30 browser checks, both endings and the clues
+npm test                          # 131 tests, 22 of them progression-related
+npm run qa                        # 41 browser checks, deck 1 playthrough
+npm run qa:levels                 # 33 browser checks, all five decks load
+npm run qa:rpg                    # 22 browser checks, town, dialogue, sheet
+npm run qa:story                  # 39 browser checks, both endings and the clues
 ```
 
 `test/progression.test.ts` proves each rank effect against the real sim.

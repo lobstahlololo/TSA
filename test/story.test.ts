@@ -14,8 +14,8 @@ import { createProfile, type PlayerProfile } from '../src/core/profile';
 import { Sim } from '../src/core/sim';
 import { endingChecks, hasClue } from '../src/core/story';
 import { CLUES, clueById, discoveredClues, endingText } from '../src/data/story';
+import { LEVELS } from '../src/data/levels';
 import { LEVEL_01 } from '../src/data/levels/level-01';
-import { LEVEL_02 } from '../src/data/levels/level-02';
 import { LEVEL_03 } from '../src/data/levels/level-03';
 import { doorById, stepWith, walkTo } from './helpers';
 
@@ -109,9 +109,8 @@ describe('clues', () => {
   });
 
   it('every clue a topic grants exists in the catalogue', () => {
-    const levels = [LEVEL_01, LEVEL_02, LEVEL_03];
     const granted: string[] = [];
-    for (const level of levels) {
+    for (const level of LEVELS) {
       for (const npc of level.npcs ?? []) {
         for (const topic of npc.topics) {
           if (topic.grants?.clue) granted.push(topic.grants.clue);

@@ -1,33 +1,34 @@
 # TEST_PLAN.md
 
-> **Status: M1, the ten puzzles, the progression layer, the story with both endings, the title screen, and the save system implemented.**
-> 110 unit tests and 147 browser checks exist and pass. Numbers below are from runs in this repository, not estimates.
+> **Status: M1, the sixteen puzzles, the progression layer, the story with both endings, the title screen, and the save system implemented.**
+> 131 unit tests and 163 browser checks exist and pass. Numbers below are from runs in this repository, not estimates.
 
 ## 1. Test levels
 
 | Level | Tool | Count | Covers |
 | --- | --- | --- | --- |
 | Type check | `tsc --noEmit` | — | Types, data shapes, level wiring |
-| Unit | `vitest run` (Node, no browser) | 110 | Geometry, stepper, recording sampling, level validation, all sim rules, solvability of all ten puzzles, every rank effect, five full-story builds, both endings and every ending condition, the save file and its refusals |
+| Unit | `vitest run` (Node, no browser) | 131 | Geometry, stepper, recording sampling, sprite grid guards, level validation and the deck chain, all sim rules, solvability of all sixteen puzzles, every rank effect, five full-story builds across all five decks, both endings and every ending condition, the save file and its refusals |
 | Production build | `vite build` | — | Bundle builds from static files |
-| Browser playthrough | `node scripts/qa-playthrough.mjs` | 40 checks | Real keys, real rendering, the four Crash Site puzzles, the level change, pause, reset, console errors |
-| Browser level load | `node scripts/qa-levels.mjs` | 20 checks | Each level loads, runs, spawns, and frames its world without errors |
-| Browser progression | `node scripts/qa-rpg.mjs` | 21 checks | The town renders with four NPCs, dialogue opens, replies, and closes, the character sheet opens, spends a point, and hands control back |
+| Browser playthrough | `node scripts/qa-playthrough.mjs` | 41 checks | Real keys, real rendering, the four Crash Site puzzles, the level change to Relay Ridge, pause, reset, console errors |
+| Browser level load | `node scripts/qa-levels.mjs` | 33 checks | Each of the five decks loads, runs, spawns, has the right camera slots, and frames its world without errors |
+| Browser progression | `node scripts/qa-rpg.mjs` | 22 checks | The town renders with four NPCs, dialogue opens, replies, and closes, the character sheet opens, spends a point, and hands control back |
 | Browser story | `node scripts/qa-story.mjs` | 39 checks | The title screen draws and starts a run, the true and bad endings fire and draw, the restart works, quit to title works, the clue sheet and code count show, a story beat reaches the HUD |
-| Browser save | `node scripts/qa-save.mjs` | 27 checks | A room entry writes the slot, a reload offers continue, the deck and character come back, a new run replaces the slot, an ending clears it, and a damaged file is refused then dropped |
+| Browser save | `node scripts/qa-save.mjs` | 28 checks | A room entry writes the slot, a reload offers continue, the deck and character come back, a new run replaces the slot, an ending clears it, and a damaged file is refused then dropped |
 
 No test exists just to raise a number. Each one below protects a specific failure.
 
-## 2. Unit tests (100)
+## 2. Unit tests (131)
 
 | File | Tests | Protects against |
 | --- | --- | --- |
 | `test/geometry.test.ts` | 4 | Tunnelling through walls, corner slips, wrong reach measurement |
 | `test/stepper.test.ts` | 4 | Low frame rate changing game speed; a slow frame causing a spiral; drift when frames are split differently |
 | `test/recording.test.ts` | 7 | Sampling drift, loop-point errors, one-shot clamping, empty recordings |
-| `test/level.test.ts` | 6 | A level with dead wiring, duplicate ids, a spawn inside a wall |
+| `test/actors.test.ts` | 7 | A sprite grid with a short row or an unknown pixel role; a walk frame that drifts above the waist |
+| `test/level.test.ts` | 8 | A level with dead wiring, duplicate ids, a spawn inside a wall; a broken deck chain |
 | `test/sim.test.ts` | 21 | Recording rules, hologram rules, reset, level reload, determinism, the legacy test deck |
-| `test/puzzles.test.ts` | 19 | Every designed puzzle: one intended solution, plus the shortcut that must fail |
+| `test/puzzles.test.ts` | 31 | Every designed puzzle: one intended solution, plus the shortcut that must fail |
 | `test/progression.test.ts` | 16 | XP and points, every rank effect against the real sim, the shop, dialogue locks, a reset paying twice |
 | `test/builds.test.ts` | 6 | The story staying completable with five builds, to the true ending, and the town paying enough without grinding |
 | `test/story.test.ts` | 14 | Clue grants and branch tracking, beat timing, ending conditions, the two-press bad ending, the true ending and its stall, ending text variants |
@@ -57,7 +58,7 @@ The tests worth reading:
 
 Drives Chrome with real key events and asserts against live game state. Screenshots land in `qa/`.
 
-Checks include: the level loads, the hatch lever, a copy holding a plate, a hologram-only plate refusing the player, the twin lock, the exit, the automatic change to level 2 with two camera slots, pause freezing the tick count, resume, reset clearing copies while keeping the recording, and zero console or page errors.
+Checks include: the level loads, the hatch lever, a copy holding a plate, a hologram-only plate refusing the player, the twin lock, the exit, the automatic change to deck 2 (Relay Ridge) with one camera slot, pause freezing the tick count, resume, reset clearing copies while keeping the recording, and zero console or page errors.
 
 Why this exists: the unit tests stepped the sim directly. The playthrough found two things the unit tests could not — the dropped-key bug (see `ARCHITECTURE.md` §5.4) and a missing favicon request that logged a console error.
 
@@ -68,8 +69,8 @@ Why this exists: the unit tests stepped the sim directly. The playthrough found 
 - No save test covers resuming mid-room: the design resumes each room at its entrance, so nothing is lost, but a player does lose their exact position.
 - No accessibility test; nothing to test yet.
 - No performance measurement on low-end hardware. The frame budget is claimed, not measured.
-- Levels 2 and 3 are still not walked end to end with real keys. `qa-story` moves the player to the vault and to the ending consoles; it proves the endings and their screens, not the route through the level.
-- The ten puzzles are proven solvable by scripted input. That is not the same as a human finding them fair; a playtest is still needed.
+- Decks 2 to 5 are still not walked end to end with real keys. `qa-levels` loads each deck and `qa-story` moves the player to the vault and to the ending consoles; the routes through the new decks and the ship are proven by unit tests and five full-story builds, not by a browser walk.
+- The sixteen puzzles are proven solvable by scripted input. That is not the same as a human finding them fair; a playtest is still needed.
 - No test for the optional false ending, because it is deliberately not implemented (`STORY.md` §8.3).
 - No test that the writing lands. Whether the twist is earned is a human read, not an assertion.
 

@@ -177,7 +177,7 @@ No combat, so no weapons or armour. "Equipment" would be a second inventory with
 
 ## 9. Level transitions
 
-- One `LevelScene` handles all three levels, driven by a `LevelData` file.
+- One `LevelScene` handles every deck, driven by a `LevelData` file.
 - An exit trigger carries `{ to: levelId, entry: 'from-town' }`. Levels load whole; no streaming.
 - Transition = fade out (300 ms), load, fade in. The player position is the named entry point, not a saved position.
 - Returning to a solved room must not re-run one-time story beats. Those are flag-guarded.

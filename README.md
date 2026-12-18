@@ -7,9 +7,11 @@ between the doors, bulkheads, cable runs, crates and coolant tanks — with 16 �
 pixel sprites drawn at 2×. The interface is the same world: deep navy cards with cut
 corners, one cyan edge, segmented bars, a frame of corner brackets, and one lit button
 (`ART_DIRECTION.md`).
-This repository holds a **complete three-level playable slice**: recording, replay, ten
-puzzles, the alien town, a three-attribute progression layer, the captain's crew
-recordings, and two endings. Story and clues: `STORY.md`. Progression: `PROGRESSION.md`.
+This repository holds a **complete five-deck playable slice**: recording, replay, sixteen
+puzzles, the relay ridge, the alien town, the ferry dock, the abandoned ship, a
+three-attribute progression layer, the captain's crew recordings, and two endings.
+Decks in order: 1 Crash Site, 2 Relay Ridge, 3 Alien Town, 4 Ferry Dock, 5 Abandoned Ship.
+Story and clues: `STORY.md`. Progression: `PROGRESSION.md`.
 
 ## Run it
 
@@ -26,10 +28,10 @@ Other commands:
 
 ```bash
 npm run typecheck  # TypeScript only
-npm test           # 110 unit tests, no browser needed
+npm test           # 131 unit tests, no browser needed
 npm run build      # type check, then production build into dist/
 npm run qa         # real Chrome playthrough of level 1 with screenshots (needs the dev server)
-npm run qa:levels  # loads all three levels in Chrome and screenshots each
+npm run qa:levels  # loads all five decks in Chrome and screenshots each
 npm run qa:rpg     # dialogue and character sheet checks in Chrome (needs the dev server)
 npm run qa:story   # title screen, both endings, quit to title, clues, a story beat in Chrome
 npm run qa:save    # save, reload, continue, new run, and a damaged file in Chrome
@@ -98,7 +100,7 @@ by the dead engineer of a grounded Earth ship — caught the pod. The ship's cre
 not recordings: they are the crew, held in a deep store, repeating one afternoon.
 One charge remains. It can push a ship home, or keep a crew.
 
-Two endings, both chosen at the vault in level 3. The ending screen offers `R` for a
+Two endings, both chosen at the vault on the last deck. The ending screen offers `R` for a
 new run at level 1, or `ESC` to return to the title screen.
 
 - **The Fast Way Home** (bad): redirect the energy to the drive. The store goes dark.
@@ -120,8 +122,8 @@ build and no purchase can block the story. See `PROGRESSION.md`.
 
 ## Status
 
-Working and verified: the tile map for all three zones, the title screen, the one-slot save with continue, recording, replay, ten solvable puzzles
-across three levels, level chaining, pause, reset, the progression layer, the four-person town, crew logs,
-fifteen clues, the character sheet, both endings, the ending screen, quit to title, and restart, 110 unit tests,
+Working and verified: the tile map for all three deck themes, the title screen, the one-slot save with continue, recording, replay, sixteen solvable puzzles
+across five decks, level chaining, pause, reset, the progression layer, the four-person town, the ferry pilot, two crew logs outside the ship, crew logs,
+seventeen clues, the character sheet, both endings, the ending screen, quit to title, and restart, 131 unit tests,
 five browser QA scripts, and the production build.
 Not started: audio, the optional false ending, and a human playtest.

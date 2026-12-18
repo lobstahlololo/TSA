@@ -213,12 +213,12 @@ try {
   await walkTo(4990, 360, 20000);
   const cleared = await waitFor((s) => s.completed === true, 6000);
   check('the exit clears the crash site', cleared !== null);
-  const next = await waitFor((s) => s.levelId === 'level-02', 12000);
+  const next = await waitFor((s) => s.levelId === 'relay-ridge', 12000);
   check('the next level loads without input', next !== null, next ? next.levelId : 'still on level 1');
   if (next) {
-    check('level 2 gives two camera slots', next.hologramCap === 2, `cap ${next.hologramCap}`);
-    check('level 2 starts with no copies', next.holograms === 0);
-    await page.screenshot({ path: `${OUT}/06-level-2.png` });
+    check('Relay Ridge keeps the one-slot camera', next.hologramCap === 1, `cap ${next.hologramCap}`);
+    check('Relay Ridge starts with no copies', next.holograms === 0);
+    await page.screenshot({ path: `${OUT}/06-relay-ridge.png` });
   }
 
   // ------------------------------------------------- pause and reset
@@ -237,7 +237,7 @@ try {
   await recordAndDeploy('reset test', 500);
   await pressAndExpect('t', 'T clears the floor', (s) => s.holograms === 0, 4000);
   const afterReset = await read();
-  check('reset leaves the level name intact', afterReset.levelId === 'level-02');
+  check('reset leaves the level name intact', afterReset.levelId === 'relay-ridge');
   check('reset keeps the stored recording', afterReset.recordingFrames > 0, `${afterReset.recordingFrames} frames`);
   await page.screenshot({ path: `${OUT}/08-after-reset.png` });
 

@@ -200,6 +200,7 @@ It stays in the same world as the story, and it reads over the bright map.
 Sprites are authored as string grids in `src/art/actors.ts`: 16 characters wide, 24 rows tall, one character per pixel. A role letter picks a colour, so a sprite can be recoloured without redrawing it.
 
 - **Player.** 16 × 24. Round helmet, bright cyan visor three pixels tall with a 2 px glint, near-white suit with shoulder shade, a lavender chest badge and belt buckle, knee boots, and a life pack behind the shoulder in the side view. Light from the upper right: the right column is the highlight, the left column is shade.
+- **Walk frames.** The player has a second 16 × 24 grid per view (`frontStep`, `eastStep`): the torso is identical and the leading leg reaches one pixel wider. The torso bobs one pixel on that frame, so the feet stay on the deck. Holograms replay the same two frames the player recorded. `test/actors.test.ts` checks every grid is 16 × 24 and uses only legend pixels.
 - **Crew (holograms only).** 16 × 24, same grid, a lavender coat with a deep centre seam and one mint badge on the belt, so they read as crew and never as the player.
 - **Town people.** 16 × 24. Two antennae with lit knobs, two eye lights, a dark mantle over a robe that widens to the hem, and a deep trim band at the bottom. The body colour comes from the level file, so each person has their own colour and one silhouette.
 - **Rule:** every edge is a 1 px dark outline, so a sprite reads on any floor. No character is more than 5 colours plus outline. Faces are not drawn. Pose and visor carry emotion.
@@ -253,13 +254,13 @@ The rule is: **luminous, transparent, and clearly not solid.** Nothing more.
 
 The level is drawn as a tile map at 40 × 40 per tile, so it lines up with the 40 px walls in the level files.
 
-Every level is a spacecraft deck. The story happens inside the wreck: the deck under your feet is steel on all three levels, and only the light changes.
+Every level is a spacecraft deck. The story happens inside the wreck: the deck under your feet is steel on all five decks, and only the light changes.
 
 | Deck | Ground | Walls | Props |
 | --- | --- | --- | --- |
-| Hull (crash site) | cold steel plates, bolts, floor grates, a lit walkway | bulkhead panels with rivets and one cyan trim | cable runs, a buckled plate, cable spills, small debris |
-| Port (lived-in deck) | warmer steel, the same walkway | bulkhead with a brighter cyan trim | lockers, crates, benches, vents |
-| Core (containment) | darker plates, the same walkway | bulkhead with one warm emergency trim | coolant tanks, pipe bends, hazard stripes |
+| Hull (crash site, relay ridge) | cold steel plates, bolts, floor grates, a lit walkway | bulkhead panels with rivets and one cyan trim | cable runs, a buckled plate, cable spills, small debris |
+| Port (town, ferry dock) | warmer steel, the same walkway | bulkhead with a brighter cyan trim | lockers, crates, benches, vents |
+| Core (containment, vault) | darker plates, the same walkway | bulkhead with one warm emergency trim | coolant tanks, pipe bends, hazard stripes |
 
 Rules:
 

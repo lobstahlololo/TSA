@@ -1,5 +1,5 @@
 /**
- * Solvability tests for the ten designed puzzles (PUZZLE_DESIGN.md).
+ * Solvability tests for the sixteen designed puzzles (PUZZLE_DESIGN.md).
  *
  * Every test drives the Sim with the same input frames the scene produces.
  * A positive test replays one intended solution. A negative test shows the
@@ -10,9 +10,11 @@
 import { describe, expect, it } from 'vitest';
 import { createProfile } from '../src/core/profile';
 import { Sim } from '../src/core/sim';
+import { FERRY_DOCK } from '../src/data/levels/ferry-dock';
 import { LEVEL_01 } from '../src/data/levels/level-01';
 import { LEVEL_02 } from '../src/data/levels/level-02';
 import { LEVEL_03 } from '../src/data/levels/level-03';
+import { RELAY_RIDGE } from '../src/data/levels/relay-ridge';
 import { doorById, playerCenter, stepWith, walkTo } from './helpers';
 
 /** Press E once (edge), then let go. */
@@ -127,6 +129,92 @@ describe('level 1 — The Crash Site', () => {
   });
 });
 
+describe('deck 2 — The Relay Ridge', () => {
+  it('p211 Aerial Deck: a recorded hold lifts the ridge hatch', () => {
+    const sim = new Sim(RELAY_RIDGE);
+    expect(walkTo(sim, 400, 436)).toBe(true);
+    recordHold(sim, 60);
+    expect(sim.deployHologram()).toBe(true);
+    idle(sim, 5);
+    expect(doorById(sim, 'doorrr1').open).toBe(true);
+
+    expect(walkTo(sim, 1340, 380, 900)).toBe(true);
+    expect(playerCenter(sim).x).toBeGreaterThan(1284);
+  });
+
+  it('p211: a tap on the winch does not keep the hatch open', () => {
+    const sim = new Sim(RELAY_RIDGE);
+    expect(walkTo(sim, 400, 436)).toBe(true);
+    stepWith(sim, { interactDown: true, interactHeld: true });
+    stepWith(sim, {});
+    expect(doorById(sim, 'doorrr1').open).toBe(false);
+  });
+
+  it('p212 Mast Deck: the ghost strikes the relay while you hold the feed mast', () => {
+    const sim = new Sim(RELAY_RIDGE, 'room-rr2');
+    expect(walkTo(sim, 2176, 436, 900)).toBe(true);
+    sim.startRecording();
+    tap(sim);
+    idle(sim, 80);
+    sim.stopRecording();
+    expect(sim.deployHologram()).toBe(true);
+
+    expect(walkTo(sim, 1460, 436, 1200)).toBe(true);
+    stepWith(sim, { interactDown: true, interactHeld: true });
+    for (let i = 0; i < 90; i++) stepWith(sim, { interactHeld: true });
+    expect(doorById(sim, 'doorrr2').open).toBe(true);
+  });
+
+  it('p212: the striker and the mast do not overlap when you do both yourself', () => {
+    const sim = new Sim(RELAY_RIDGE, 'room-rr2');
+    expect(walkTo(sim, 2176, 436, 900)).toBe(true);
+    tap(sim);
+    expect(walkTo(sim, 1460, 436, 900)).toBe(true);
+    stepWith(sim, { interactDown: true, interactHeld: true });
+    for (let i = 0; i < 30; i++) stepWith(sim, { interactHeld: true });
+    expect(doorById(sim, 'doorrr2').open).toBe(false);
+  });
+
+  it('p213 Relay Room: key A, a recorded body on the pad, then key B', () => {
+    const sim = new Sim(RELAY_RIDGE, 'room-rr3');
+    expect(walkTo(sim, 2716, 436, 900)).toBe(true);
+    sim.startRecording();
+    tap(sim);
+    expect(walkTo(sim, 2970, 540, 600)).toBe(true);
+    idle(sim, 90);
+    sim.stopRecording();
+    expect(sim.deployHologram()).toBe(true);
+
+    expect(walkTo(sim, 3296, 436, 1200)).toBe(true);
+    let pressed = false;
+    for (let i = 0; i < 400 && !pressed; i++) {
+      if (sim.state.signals.pad_rd3 === true) {
+        tap(sim);
+        pressed = true;
+        break;
+      }
+      stepWith(sim);
+    }
+    expect(pressed).toBe(true);
+    expect(doorById(sim, 'doorrr3').open).toBe(true);
+
+    expect(walkTo(sim, 3680, 360, 900)).toBe(true);
+    expect(sim.state.completed).toBe(true);
+  });
+
+  it('p213: key B after key A, with no body on the pad, opens nothing', () => {
+    const sim = new Sim(RELAY_RIDGE, 'room-rr3');
+    expect(walkTo(sim, 2716, 436, 900)).toBe(true);
+    tap(sim);
+    expect(walkTo(sim, 3296, 436, 900)).toBe(true);
+    tap(sim);
+    // Walk to the pad afterwards: the pulse has expired by the time you stand on it.
+    expect(walkTo(sim, 2970, 540, 900)).toBe(true);
+    idle(sim, 20);
+    expect(doorById(sim, 'doorrr3').open).toBe(false);
+  });
+});
+
 describe('level 2 — The Alien Town', () => {
   it('p121 Lamplighter Lane: the ghost presses, you cross the timed gate', () => {
     const sim = new Sim(LEVEL_02);
@@ -199,6 +287,100 @@ describe('level 2 — The Alien Town', () => {
 
     expect(walkTo(sim, 3680, 360, 900)).toBe(true);
     expect(sim.state.completed).toBe(true);
+  });
+});
+
+describe('deck 4 — The Ferry Dock', () => {
+  it('p411 Crossing Gate: two recorded memories and one hand on the release', () => {
+    const sim = new Sim(FERRY_DOCK);
+    expect(walkTo(sim, 325, 540, 900)).toBe(true);
+    recordStandAndDeploy(sim, 40);
+    expect(walkTo(sim, 925, 540, 1200)).toBe(true);
+    recordStandAndDeploy(sim, 40);
+    idle(sim, 5);
+    expect(doorById(sim, 'doorfd1').open).toBe(false); // two memories are not three signals
+
+    expect(walkTo(sim, 576, 436, 1200)).toBe(true);
+    tap(sim);
+    expect(doorById(sim, 'doorfd1').open).toBe(true);
+
+    expect(walkTo(sim, 1340, 380, 900)).toBe(true);
+    expect(playerCenter(sim).x).toBeGreaterThan(1284);
+  });
+
+  it('p411: the release alone and a body on a plate both open nothing', () => {
+    const sim = new Sim(FERRY_DOCK);
+    expect(walkTo(sim, 325, 540, 900)).toBe(true);
+    expect(walkTo(sim, 576, 436, 900)).toBe(true);
+    tap(sim);
+    idle(sim, 20);
+    expect(doorById(sim, 'doorfd1').open).toBe(false);
+  });
+
+  it('p412 Tether Deck: the ghost rings the bell, you press the pin inside the window', () => {
+    const sim = new Sim(FERRY_DOCK, 'room-fd2');
+    expect(walkTo(sim, 1396, 436, 900)).toBe(true);
+    sim.startRecording();
+    tap(sim);
+    idle(sim, 150);
+    sim.stopRecording();
+    expect(sim.deployHologram()).toBe(true);
+
+    expect(walkTo(sim, 2316, 436, 1200)).toBe(true);
+    let pressed = false;
+    for (let i = 0; i < 300 && !pressed; i++) {
+      if (sim.state.signals.window_fd2 === true) {
+        tap(sim);
+        pressed = true;
+        break;
+      }
+      stepWith(sim);
+    }
+    expect(pressed).toBe(true);
+    expect(doorById(sim, 'doorfd2').open).toBe(true);
+  });
+
+  it('p412: ringing the bell yourself cannot reach the pin in time', () => {
+    const sim = new Sim(FERRY_DOCK, 'room-fd2');
+    expect(walkTo(sim, 1396, 436, 900)).toBe(true);
+    tap(sim);
+    expect(walkTo(sim, 2316, 436, 400)).toBe(true);
+    tap(sim);
+    idle(sim, 10);
+    expect(doorById(sim, 'doorfd2').open).toBe(false);
+  });
+
+  it('p413 Gangway: the arm ghost, the plate ghost, and your hand on the release', () => {
+    const sim = new Sim(FERRY_DOCK, 'room-fd3');
+    expect(walkTo(sim, 2716, 436, 900)).toBe(true);
+    sim.startRecording();
+    tap(sim);
+    idle(sim, 60);
+    sim.stopRecording();
+    expect(sim.deployHologram()).toBe(true);
+
+    expect(walkTo(sim, 2985, 540, 1200)).toBe(true);
+    recordStandAndDeploy(sim, 40);
+    idle(sim, 5);
+    expect(doorById(sim, 'doorfd3').open).toBe(false); // arm and plate, no hand
+
+    expect(walkTo(sim, 3336, 436, 1200)).toBe(true);
+    tap(sim);
+    expect(doorById(sim, 'doorfd3').open).toBe(true);
+
+    expect(walkTo(sim, 3680, 360, 900)).toBe(true);
+    expect(sim.state.completed).toBe(true);
+  });
+
+  it('p413: the arm and the release without a memory on the plate open nothing', () => {
+    const sim = new Sim(FERRY_DOCK, 'room-fd3');
+    expect(walkTo(sim, 2716, 436, 900)).toBe(true);
+    tap(sim);
+    expect(walkTo(sim, 3336, 436, 900)).toBe(true);
+    tap(sim);
+    expect(walkTo(sim, 2985, 540, 900)).toBe(true);
+    idle(sim, 20);
+    expect(doorById(sim, 'doorfd3').open).toBe(false);
   });
 });
 
